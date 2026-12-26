@@ -21,7 +21,6 @@ const state = {
   selectedCategories: Object.keys(WORD_BANK),
   customCategoryName: "",
   customWordsRaw: "",
-  soundEnabled: true,
   theme: "auto",
   installDismissed: false,
 
@@ -36,7 +35,6 @@ const state = {
 };
 
 let timerInterval = null;
-let audioCtx = null;
 let deferredInstallPrompt = null;
 let resetConfirmTimer = null;
 
@@ -70,10 +68,7 @@ function loadPersisted() {
     }
     if (typeof p.customCategoryName === "string") state.customCategoryName = p.customCategoryName;
     if (typeof p.customWordsRaw === "string") state.customWordsRaw = p.customWordsRaw;
-    if (typeof p.soundEnabled === "boolean") state.soundEnabled = p.soundEnabled;
     if (["auto", "light", "dark"].includes(p.theme)) state.theme = p.theme;
-    if (Array.isArray(p.usedStarters)) state.usedStarters = p.usedStarters.map(String);
-    if (typeof p.lastStarterName === "string") state.lastStarterName = p.lastStarterName;
     if (p.scores && typeof p.scores.crew === "number" && typeof p.scores.impostors === "number") {
       state.scores = p.scores;
     }
@@ -106,10 +101,7 @@ function savePersisted() {
       selectedCategories: state.selectedCategories,
       customCategoryName: state.customCategoryName,
       customWordsRaw: state.customWordsRaw,
-      soundEnabled: state.soundEnabled,
       theme: state.theme,
-      usedStarters: state.usedStarters,
-      lastStarterName: state.lastStarterName,
       scores: state.scores,
       playerStats: state.playerStats
     }));
@@ -139,73 +131,6 @@ function applyTheme() {
   const meta = document.getElementById("meta-theme-color");
   if (meta) meta.setAttribute("content", dark ? "#0e1015" : "#f6f6f8");
 }
-
-// =========================================================================
-// ÁUDIO (Web Audio API)
-// =========================================================================
-function playTone(freq, duration = 0.09, type = "sine", volume = 0.08, delay = 0) {
-  if (!state.soundEnabled) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(audioCtx.currentTime + delay);
-    osc.stop(audioCtx.currentTime + delay + duration + 0.02);
-  } catch {
-    // Ignora
-  }
-}
-
-const sfx = {
-  tap: () => playTone(520, 0.055, "triangle", 0.05),
-  vote: () => {
-    playTone(480, 0.07, "triangle", 0.06, 0);
-    playTone(620, 0.09, "triangle", 0.06, 0.05);
-  },
-  flipCrew: () => {
-    playTone(440, 0.1, "sine", 0.07, 0);
-    playTone(660, 0.16, "sine", 0.07, 0.07);
-  },
-  flipImpostor: () => {
-    playTone(230, 0.16, "sawtooth", 0.045, 0);
-    playTone(196, 0.24, "triangle", 0.065, 0.1);
-  },
-  hide: () => playTone(360, 0.06, "triangle", 0.045),
-  tick: () => playTone(880, 0.05, "sine", 0.05),
-  alarm: () => {
-    playTone(580, 0.16, "triangle", 0.09, 0);
-    playTone(440, 0.22, "triangle", 0.09, 0.18);
-    playTone(580, 0.24, "triangle", 0.09, 0.4);
-  },
-  win: () => {
-    playTone(523.25, 0.12, "triangle", 0.07, 0);
-    playTone(659.25, 0.12, "triangle", 0.07, 0.09);
-    playTone(783.99, 0.28, "triangle", 0.08, 0.18);
-  },
-  bonus: () => {
-    playTone(587.33, 0.1, "triangle", 0.08, 0);
-    playTone(783.99, 0.1, "triangle", 0.08, 0.08);
-    playTone(1046.5, 0.28, "triangle", 0.09, 0.16);
-  },
-  lose: () => {
-    playTone(311.13, 0.16, "triangle", 0.07, 0);
-    playTone(277.18, 0.16, "triangle", 0.07, 0.14);
-    playTone(233.08, 0.3, "triangle", 0.075, 0.28);
-  },
-  suspense: () => {
-    playTone(220, 0.18, "triangle", 0.06, 0);
-    playTone(261.63, 0.18, "triangle", 0.065, 0.16);
-    playTone(329.63, 0.28, "triangle", 0.075, 0.32);
-  }
-};
 
 // =========================================================================
 // HELPERS
@@ -309,10 +234,15 @@ function pickNextStarter(namedPlayers) {
     }
   }
 
-  const chosen = available[Math.floor(Math.random() * available.length)];
+  let chosen;
+  if (state.usedStarters.length === 0 && !state.lastStarterName) {
+    // Na primeira rodada, sempre começa pelo primeiro participante
+    chosen = available[0];
+  } else {
+    chosen = available[Math.floor(Math.random() * available.length)];
+  }
   state.usedStarters.push(chosen.name);
   state.lastStarterName = chosen.name;
-  savePersisted();
   return chosen.idx;
 }
 
@@ -452,7 +382,6 @@ function renderPlayers() {
       removeBtn.setAttribute("aria-label", `Remover jogador ${idx + 1}`);
       removeBtn.textContent = "✕";
       removeBtn.addEventListener("click", () => {
-        sfx.tap();
         state.players.splice(idx, 1);
         state.impostorCount = clampImpostors(state.impostorCount, state.players.length);
         savePersisted();
@@ -537,7 +466,6 @@ function renderCategories() {
     btn.appendChild(sub);
 
     btn.addEventListener("click", () => {
-      sfx.tap();
       const idx = state.selectedCategories.indexOf(key);
       if (idx >= 0) state.selectedCategories.splice(idx, 1);
       else state.selectedCategories.push(key);
@@ -634,15 +562,9 @@ function renderSetupControls() {
   renderSetupScorePreview();
 }
 
-function renderSoundIcon() {
-  document.getElementById("icon-sound-on").classList.toggle("hidden", !state.soundEnabled);
-  document.getElementById("icon-sound-off").classList.toggle("hidden", state.soundEnabled);
-}
-
 // Eventos setup
 btnPlayersMinus.addEventListener("click", () => {
   if (state.players.length <= MIN_PLAYERS) return;
-  sfx.tap();
   state.players.pop();
   state.impostorCount = clampImpostors(state.impostorCount, state.players.length);
   savePersisted();
@@ -651,7 +573,6 @@ btnPlayersMinus.addEventListener("click", () => {
 
 function addPlayer() {
   if (state.players.length >= MAX_PLAYERS) return;
-  sfx.tap();
   state.players.push("");
   savePersisted();
   renderSetupControls();
@@ -664,7 +585,6 @@ btnAddPlayerInline.addEventListener("click", addPlayer);
 
 btnImpostorsMinus.addEventListener("click", () => {
   if (state.impostorCount <= 1) return;
-  sfx.tap();
   state.impostorCount -= 1;
   savePersisted();
   renderCounts();
@@ -673,7 +593,6 @@ btnImpostorsMinus.addEventListener("click", () => {
 btnImpostorsPlus.addEventListener("click", () => {
   const maxImp = maxImpostorsFor(state.players.length);
   if (state.impostorCount >= maxImp) return;
-  sfx.tap();
   state.impostorCount += 1;
   savePersisted();
   renderCounts();
@@ -681,7 +600,6 @@ btnImpostorsPlus.addEventListener("click", () => {
 
 document.querySelectorAll(".hint-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
-    sfx.tap();
     state.hintMode = btn.dataset.hint;
     savePersisted();
     renderCounts();
@@ -690,7 +608,6 @@ document.querySelectorAll(".hint-pill").forEach((btn) => {
 
 document.querySelectorAll(".vote-mode-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
-    sfx.tap();
     state.voteMode = btn.dataset.vote;
     savePersisted();
     renderCounts();
@@ -698,13 +615,11 @@ document.querySelectorAll(".vote-mode-pill").forEach((btn) => {
 });
 
 document.getElementById("toggle-impostors-know").addEventListener("change", (e) => {
-  sfx.tap();
   state.impostorsKnowEachOther = e.target.checked;
   savePersisted();
 });
 
 document.getElementById("toggle-bonus-guess").addEventListener("change", (e) => {
-  sfx.tap();
   state.allowBonusGuess = e.target.checked;
   savePersisted();
   renderCounts();
@@ -712,7 +627,6 @@ document.getElementById("toggle-bonus-guess").addEventListener("change", (e) => 
 
 document.querySelectorAll(".bonus-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
-    sfx.tap();
     state.bonusPoints = Number(btn.dataset.bonus);
     savePersisted();
     renderCounts();
@@ -721,7 +635,6 @@ document.querySelectorAll(".bonus-pill").forEach((btn) => {
 
 document.querySelectorAll(".timer-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
-    sfx.tap();
     state.timerDuration = Number(btn.dataset.time);
     savePersisted();
     renderCounts();
@@ -729,7 +642,6 @@ document.querySelectorAll(".timer-pill").forEach((btn) => {
 });
 
 btnToggleAllCats.addEventListener("click", () => {
-  sfx.tap();
   const allKeys = Object.keys(WORD_BANK);
   state.selectedCategories = state.selectedCategories.length === allKeys.length ? [] : allKeys;
   savePersisted();
@@ -737,7 +649,6 @@ btnToggleAllCats.addEventListener("click", () => {
 });
 
 document.getElementById("btn-custom-toggle").addEventListener("click", () => {
-  sfx.tap();
   document.getElementById("custom-words-panel").classList.toggle("hidden");
 });
 
@@ -816,13 +727,15 @@ function startRound() {
     // [{ votePts, impPts, bonusPts, reasons: [] }]
     roundBreakdown: namedPlayers.map(() => ({ votePts: 0, impPts: 0, bonusPts: 0, reasons: [] }))
   };
-
-  sfx.tap();
   renderRevealStep(true);
   showScreen("reveal");
 }
 
-document.getElementById("btn-start-game").addEventListener("click", startRound);
+document.getElementById("btn-start-game").addEventListener("click", () => {
+  state.usedStarters = [];
+  state.lastStarterName = "";
+  startRound();
+});
 
 function renderRevealStep(instantReset = false) {
   const r = state.round;
@@ -935,8 +848,6 @@ function setCardHeld(isHeld, instant = false) {
     r.hasSeenCard = true;
     roleCardScene.classList.add("holding");
     roleCardInner.classList.add("flipped");
-    if (r.players[r.revealIndex].isImpostor) sfx.flipImpostor();
-    else sfx.flipCrew();
     document.getElementById("reveal-footer-tip").textContent = "Solte o dedo quando terminar de ler";
   } else {
     if (!r.cardFlipped && !instant) return;
@@ -949,7 +860,6 @@ function setCardHeld(isHeld, instant = false) {
       roleCardInner.classList.remove("instant");
     } else {
       roleCardInner.classList.remove("flipped");
-      sfx.hide();
     }
     if (r.hasSeenCard) {
       btnNextPlayer.disabled = false;
@@ -991,7 +901,6 @@ btnNextPlayer.addEventListener("click", () => {
   const r = state.round;
   if (!r || !r.hasSeenCard) return;
   setCardHeld(false, true);
-  sfx.hide();
   if (r.revealIndex + 1 < r.players.length) {
     r.revealIndex += 1;
     renderRevealStep(true);
@@ -1066,11 +975,9 @@ function startTimerLoop() {
       r.elapsedSeconds += 1;
     } else if (r.remainingSeconds > 0) {
       r.remainingSeconds -= 1;
-      if (r.remainingSeconds > 0 && r.remainingSeconds <= 5) sfx.tick();
       if (r.remainingSeconds === 0 && !r.alarmPlayed) {
         r.alarmPlayed = true;
         r.timerRunning = false;
-        sfx.alarm();
       }
     }
     updateTimerDisplay();
@@ -1080,7 +987,6 @@ function startTimerLoop() {
 btnTimerToggle.addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
-  sfx.tap();
   if (state.timerDuration > 0 && r.remainingSeconds === 0) {
     r.remainingSeconds = state.timerDuration;
     r.alarmPlayed = false;
@@ -1094,7 +1000,6 @@ btnTimerToggle.addEventListener("click", () => {
 btnTimerPlus30.addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
-  sfx.tap();
   r.remainingSeconds += 30;
   r.alarmPlayed = false;
   updateTimerDisplay();
@@ -1103,7 +1008,6 @@ btnTimerPlus30.addEventListener("click", () => {
 document.getElementById("btn-timer-reset").addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
-  sfx.tap();
   if (state.timerDuration === 0) r.elapsedSeconds = 0;
   else {
     r.remainingSeconds = state.timerDuration;
@@ -1116,7 +1020,6 @@ document.getElementById("btn-timer-reset").addEventListener("click", () => {
 document.getElementById("btn-reroll-starter").addEventListener("click", () => {
   const r = state.round;
   if (!r || r.players.length < 2) return;
-  sfx.tap();
   const next = pickNextStarter(r.players.map((p) => p.name));
   r.starterIndex = next;
   document.getElementById("starter-name").textContent = r.players[next].name;
@@ -1150,7 +1053,6 @@ function renderOpenVoteGrid() {
     }
 
     btn.addEventListener("click", () => {
-      sfx.tap();
       if (r.selectedVotes.has(idx)) {
         r.selectedVotes.delete(idx);
       } else if (totalImp === 1) {
@@ -1203,7 +1105,6 @@ document.getElementById("btn-start-secret-vote").addEventListener("click", () =>
   r.secretVoterIndex = 0;
   r.secretVotes = {};
   r.secretBallotSelection.clear();
-  sfx.tap();
   renderSecretVoteCover();
   showScreen("voteSecret");
 });
@@ -1236,7 +1137,6 @@ function renderSecretVoteCover() {
 voteCoverEl.addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
-  sfx.tap();
   voteCoverEl.classList.add("hidden");
   voteBallotEl.classList.remove("hidden");
   renderSecretBallot();
@@ -1277,7 +1177,6 @@ function renderSecretBallot() {
     btn.appendChild(check);
 
     btn.addEventListener("click", () => {
-      sfx.tap();
       if (r.secretBallotSelection.has(idx)) {
         r.secretBallotSelection.delete(idx);
       } else if (totalImp === 1) {
@@ -1304,7 +1203,6 @@ function advanceSecretVoter(targets) {
   if (!r) return;
   r.secretVotes[r.secretVoterIndex] = targets;
   r.secretBallotSelection.clear();
-  sfx.vote();
 
   if (r.secretVoterIndex + 1 < r.players.length) {
     r.secretVoterIndex += 1;
@@ -1362,7 +1260,6 @@ function openPreRevealScreen() {
   }
 
   btnEl.textContent = totalImp === 1 ? "Revelar o impostor" : "Revelar os impostores";
-  sfx.suspense();
   showScreen("preReveal");
 }
 
@@ -1370,7 +1267,6 @@ document.getElementById("btn-do-reveal").addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
   if (state.allowBonusGuess) {
-    sfx.flipImpostor();
     openGuessScreen();
   } else {
     showResultScreen();
@@ -1606,7 +1502,7 @@ function submitTypedGuess() {
   r.guessText = raw;
   r.guessCorrect = normalizeWord(raw) === normalizeWord(r.word);
   setBonusScored(r.guessCorrect);
-  showResultScreen(true);
+  showResultScreen();
 }
 
 document.getElementById("btn-submit-guess").addEventListener("click", submitTypedGuess);
@@ -1621,7 +1517,7 @@ document.getElementById("btn-guess-correct-manual").addEventListener("click", ()
   r.guessText = "(Confirmado em voz alta)";
   r.guessCorrect = true;
   setBonusScored(true);
-  showResultScreen(true);
+  showResultScreen();
 });
 
 document.getElementById("btn-guess-skip").addEventListener("click", () => {
@@ -1639,7 +1535,7 @@ document.getElementById("btn-guess-skip").addEventListener("click", () => {
 // =========================================================================
 let showVoteDetails = false;
 
-function showResultScreen(playResultSfx = false) {
+function showResultScreen() {
   const r = state.round;
   if (!r) return;
   stopTimer();
@@ -1655,19 +1551,16 @@ function showResultScreen(playResultSfx = false) {
     iconWrap.innerHTML = `<svg class="text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     titleEl.textContent = "Virada do Impostor!";
     subtitleEl.textContent = "Os tripulantes acertaram na votação, mas o impostor adivinhou a palavra e levou o bônus!";
-    if (playResultSfx) sfx.bonus();
   } else if (r.bonusScored) {
     banner.className = "panel panel-center tint-error";
     iconWrap.innerHTML = `<svg class="text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     titleEl.textContent = "Impostor acertou tudo!";
     subtitleEl.textContent = "O impostor escapou e ainda descobriu a palavra secreta!";
-    if (playResultSfx) sfx.bonus();
   } else if (r.outcome === "skipped") {
     banner.className = "panel panel-center tint-primary";
     iconWrap.innerHTML = `<svg class="text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>`;
     titleEl.textContent = impostorCount === 1 ? "Impostor revelado!" : "Impostores revelados!";
     subtitleEl.textContent = r.guessAttempted ? "Sem votação nesta rodada; o impostor errou o palpite." : "Sem votação nesta rodada.";
-    sfx.flipCrew();
   } else if (r.outcome === "crew") {
     banner.className = "panel panel-center tint-success";
     iconWrap.innerHTML = `<svg class="text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
@@ -1675,19 +1568,16 @@ function showResultScreen(playResultSfx = false) {
     subtitleEl.textContent = r.guessAttempted
       ? "Vitória dos tripulantes! O impostor também errou o palpite."
       : "Vitória dos tripulantes na votação!";
-    sfx.win();
   } else if (r.outcome === "partial") {
     banner.className = "panel panel-center tint-warning";
     iconWrap.innerHTML = `<svg class="text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
     titleEl.textContent = "Acerto parcial!";
     subtitleEl.textContent = "Pelo menos um impostor conseguiu escapar da votação!";
-    sfx.lose();
   } else {
     banner.className = "panel panel-center tint-error";
     iconWrap.innerHTML = `<svg class="text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
     titleEl.textContent = impostorCount === 1 ? "O impostor escapou!" : "Os impostores escaparam!";
     subtitleEl.textContent = "O impostor conseguiu enganar o grupo e levou a rodada!";
-    sfx.lose();
   }
 
   // Pills resumo
@@ -1872,7 +1762,6 @@ function renderTallySection() {
 }
 
 document.getElementById("btn-toggle-vote-details").addEventListener("click", () => {
-  sfx.tap();
   showVoteDetails = !showVoteDetails;
   document.getElementById("votes-detail-box").classList.toggle("hidden", !showVoteDetails);
   document.getElementById("btn-toggle-vote-details").textContent = showVoteDetails ? "Esconder votos" : "Ver quem votou";
@@ -1952,14 +1841,11 @@ document.getElementById("btn-override-bonus").addEventListener("click", () => {
   if (!r) return;
   const award = !r.bonusScored;
   setBonusScored(award);
-  if (award) sfx.bonus();
-  else sfx.tap();
-  showResultScreen(false);
+  showResultScreen();
 });
 
 document.getElementById("btn-play-again").addEventListener("click", startRound);
 document.getElementById("btn-back-setup").addEventListener("click", () => {
-  sfx.tap();
   showScreen("setup");
 });
 
@@ -1968,7 +1854,6 @@ function handleResetScoreClick(btn) {
     clearTimeout(resetConfirmTimer);
     btn.dataset.confirm = "";
     btn.textContent = "Zerar";
-    sfx.tap();
     state.scores = { crew: 0, impostors: 0 };
     state.playerStats = {};
     savePersisted();
@@ -1976,7 +1861,6 @@ function handleResetScoreClick(btn) {
     renderSetupScorePreview();
     return;
   }
-  sfx.tap();
   btn.dataset.confirm = "1";
   btn.textContent = "Confirmar?";
   clearTimeout(resetConfirmTimer);
@@ -1993,22 +1877,13 @@ document.getElementById("btn-setup-reset-score").addEventListener("click", (e) =
 // CONTROLES GLOBAIS & MODAIS
 // =========================================================================
 document.getElementById("btn-home").addEventListener("click", () => {
-  sfx.tap();
   showScreen("setup");
 });
 
 document.getElementById("btn-theme").addEventListener("click", () => {
-  sfx.tap();
   state.theme = isDarkActive() ? "light" : "dark";
   applyTheme();
   savePersisted();
-});
-
-document.getElementById("btn-sound").addEventListener("click", () => {
-  state.soundEnabled = !state.soundEnabled;
-  savePersisted();
-  renderSoundIcon();
-  if (state.soundEnabled) sfx.tap();
 });
 
 const modalRules = document.getElementById("modal-rules");
@@ -2018,7 +1893,6 @@ function closeRules() { modalRules.classList.add("hidden"); }
 function closeInstall() { modalInstall.classList.add("hidden"); }
 
 document.getElementById("btn-rules").addEventListener("click", () => {
-  sfx.tap();
   modalRules.classList.remove("hidden");
 });
 document.getElementById("btn-close-rules").addEventListener("click", closeRules);
@@ -2065,7 +1939,6 @@ window.addEventListener("appinstalled", () => {
 });
 
 btnInstallApp.addEventListener("click", async () => {
-  sfx.tap();
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
@@ -2114,7 +1987,6 @@ if ("serviceWorker" in navigator) {
 // =========================================================================
 loadPersisted();
 applyTheme();
-renderSoundIcon();
 document.getElementById("custom-category-name").value = state.customCategoryName;
 document.getElementById("custom-words-input").value = state.customWordsRaw;
 if (parseCustomEntries().length > 0) {

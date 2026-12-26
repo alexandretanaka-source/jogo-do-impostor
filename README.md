@@ -29,4 +29,4 @@ Pronto! O app aparecerá com o ícone **Impostor** na tela inicial, abrirá em t
   - Impostor: **+2 pts** se não receber nenhum voto (ileso) · **+1 pt** se escapar de ser o mais votado
   - Palpite bônus da palavra: **+1 / +2 / +3 pts extras**
 - Palavras personalizadas com dica opcional após `|` (ex.: `Churrasco | Brasa`)
-- Tema claro/escuro, cronômetro configurável, efeitos sonoros e Service Worker offline (`v3`)
+- Tema claro/escuro, cronômetro configurável e Service Worker offline (`v5`)
