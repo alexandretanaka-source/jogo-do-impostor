@@ -445,7 +445,7 @@ function renderCounts() {
     btn.classList.toggle("active", btn.dataset.hint === state.hintMode);
   });
   const hintDescMap = {
-    word: "Mostra uma pista próxima da palavra secreta",
+    word: "Mostra uma única palavra-dica ligada ao tema",
     category: "Mostra apenas a categoria da palavra",
     none: "Modo difícil: impostor não recebe dica"
   };

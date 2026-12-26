@@ -1,4 +1,4 @@
-const CACHE_NAME = "impostor-pwa-v2";
+const CACHE_NAME = "impostor-pwa-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
