@@ -1601,3 +1601,74 @@ input:focus-visible + .toggle-track {
   border-radius: 10px;
   max-width: 100%;
 }
+
+/* =========================================================================
+   V4: Segurar para revelar (anti-callout) + tela intermediária de suspense
+   ========================================================================= */
+
+.card-scene,
+.card-inner,
+.card-face {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.card-front {
+  touch-action: none;
+}
+
+.card-scene.holding .card-front {
+  border-color: var(--primary);
+}
+
+.pre-reveal-card {
+  width: 100%;
+  min-height: 300px;
+  border-radius: 26px;
+  border: 2px solid color-mix(in srgb, var(--primary) 38%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 22px;
+  text-align: center;
+  gap: 14px;
+}
+
+@keyframes suspensePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+}
+
+.suspense-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--primary) 50%, var(--border));
+  background: var(--card);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: suspensePulse 2s ease-in-out infinite;
+}
+
+.suspense-orb svg {
+  width: 34px;
+  height: 34px;
+}
+
+.starter-cycle-pill {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}

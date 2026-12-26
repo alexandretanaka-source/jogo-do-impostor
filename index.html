@@ -248,9 +248,9 @@
         <p id="reveal-progress-label" class="section-sub tabular-nums">Jogador 1 de 5</p>
       </div>
 
-      <div class="card-scene">
+      <div id="role-card-scene" class="card-scene">
         <div id="role-card-inner" class="card-inner">
-          <button id="btn-flip-open" type="button" class="card-face card-front">
+          <div id="btn-flip-open" role="button" tabindex="0" aria-label="Segure para revelar sua carta" class="card-face card-front">
             <span class="eyebrow">Passe o celular para</span>
             <h2 id="reveal-player-name" class="hero-name">Ana</h2>
             <div class="card-icon-box" aria-hidden="true">
@@ -259,9 +259,9 @@
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </div>
-            <span class="pill-cta">Toque para revelar sua carta</span>
-            <span class="section-sub" style="margin-top:12px">Certifique-se de que ninguém está olhando</span>
-          </button>
+            <span class="pill-cta">Segure para revelar sua carta</span>
+            <span class="section-sub" style="margin-top:12px">Ao soltar o dedo, ela volta para o seu nome</span>
+          </div>
 
           <div id="role-card-back" class="card-face card-back">
             <span id="role-badge" class="role-badge"></span>
@@ -285,9 +285,9 @@
 
       <div style="display:flex;flex-direction:column;gap:10px">
         <button id="btn-next-player" type="button" class="btn-dark" disabled>
-          Esconder e passar adiante
+          Passar adiante
         </button>
-        <p id="reveal-footer-tip" class="footer-tip">Toque na carta acima para ver se você sabe a palavra</p>
+        <p id="reveal-footer-tip" class="footer-tip">Mantenha o dedo pressionado na carta para ver seu papel</p>
       </div>
     </main>
 
@@ -300,6 +300,7 @@
         <div>
           <p class="section-sub" style="margin:0">Quem começa falando</p>
           <h2 id="starter-name" class="hero-name" style="font-size:26px;margin:2px 0 0">Lucas</h2>
+          <p id="starter-cycle-badge" class="starter-cycle-pill" style="margin:4px 0 0"></p>
         </div>
         <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
           <span id="round-meta-pill" class="meta-pill">1 impostor · 5 jogadores</span>
@@ -396,6 +397,37 @@
       </div>
 
       <p id="vote-secret-footer" class="footer-tip">Os votos só serão revelados no final da rodada!</p>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- TELA 4.5: SUSPENSE ANTES DE REVELAR O IMPOSTOR                    -->
+    <!-- ================================================================= -->
+    <main id="screen-pre-reveal" class="screen reveal-screen-inner">
+      <div style="text-align:center">
+        <span class="eyebrow primary" style="margin:0">Hora da verdade</span>
+      </div>
+
+      <section class="pre-reveal-card" style="margin:auto 0">
+        <div class="suspense-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <circle cx="12" cy="12" r="2.75" />
+            <path d="M4 4l16 16" />
+          </svg>
+        </div>
+        <h2 id="pre-reveal-title" class="result-title" style="font-size:28px">Votação encerrada!</h2>
+        <p id="pre-reveal-subtitle" class="section-sub" style="max-width:290px;font-size:13px;line-height:1.5">
+          Reúnam todo mundo para olhar a tela antes de revelar quem é o impostor.
+        </p>
+        <span id="pre-reveal-meta" class="meta-pill tabular-nums">5 votos registrados</span>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button id="btn-do-reveal" type="button" class="btn-primary">
+          Revelar o impostor
+        </button>
+        <p class="footer-tip">Ninguém viu o resultado ainda!</p>
+      </div>
     </main>
 
     <!-- ================================================================= -->
@@ -527,9 +559,9 @@
       </div>
       <ol class="modal-list">
         <li><strong>Configure o grupo:</strong> adicione os nomes, escolha os impostores e o tipo de dica.</li>
-        <li><strong>Passe o celular:</strong> os tripulantes veem a palavra secreta; o impostor recebe uma dica próxima da palavra para disfarçar.</li>
+        <li><strong>Passe o celular:</strong> cada jogador segura o dedo na carta para ver sua palavra (ou dica de uma palavra, se for o impostor). Ao soltar, ela fecha sozinha.</li>
         <li><strong>Dê pistas:</strong> em ordem, cada jogador fala algo relacionado ao tema.</li>
-        <li><strong>Votação secreta:</strong> passem o celular para cada um votar sem que os outros vejam.</li>
+        <li><strong>Votação secreta:</strong> passem o celular para cada um votar sem que os outros vejam. Ao final, aparece uma tela de suspense antes de revelar!</li>
         <li><strong>Palpite bônus:</strong> antes da revelação, o impostor pode tentar adivinhar a palavra!</li>
       </ol>
       <div class="rules-box">

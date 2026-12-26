@@ -27,6 +27,8 @@ const state = {
 
   screen: "setup",
   usedWordKeys: [],
+  usedStarters: [],
+  lastStarterName: "",
   round: null,
   scores: { crew: 0, impostors: 0 },
   // { [name]: { total, hits, impWins, bonuses } }
@@ -70,6 +72,8 @@ function loadPersisted() {
     if (typeof p.customWordsRaw === "string") state.customWordsRaw = p.customWordsRaw;
     if (typeof p.soundEnabled === "boolean") state.soundEnabled = p.soundEnabled;
     if (["auto", "light", "dark"].includes(p.theme)) state.theme = p.theme;
+    if (Array.isArray(p.usedStarters)) state.usedStarters = p.usedStarters.map(String);
+    if (typeof p.lastStarterName === "string") state.lastStarterName = p.lastStarterName;
     if (p.scores && typeof p.scores.crew === "number" && typeof p.scores.impostors === "number") {
       state.scores = p.scores;
     }
@@ -104,6 +108,8 @@ function savePersisted() {
       customWordsRaw: state.customWordsRaw,
       soundEnabled: state.soundEnabled,
       theme: state.theme,
+      usedStarters: state.usedStarters,
+      lastStarterName: state.lastStarterName,
       scores: state.scores,
       playerStats: state.playerStats
     }));
@@ -193,6 +199,11 @@ const sfx = {
     playTone(311.13, 0.16, "triangle", 0.07, 0);
     playTone(277.18, 0.16, "triangle", 0.07, 0.14);
     playTone(233.08, 0.3, "triangle", 0.075, 0.28);
+  },
+  suspense: () => {
+    playTone(220, 0.18, "triangle", 0.06, 0);
+    playTone(261.63, 0.18, "triangle", 0.065, 0.16);
+    playTone(329.63, 0.28, "triangle", 0.075, 0.32);
   }
 };
 
@@ -279,6 +290,41 @@ function pickNextWord(pool) {
   return chosen;
 }
 
+function pickNextStarter(namedPlayers) {
+  // Mantém apenas nomes que ainda existem no grupo atual
+  const activeSet = new Set(namedPlayers);
+  state.usedStarters = state.usedStarters.filter((name) => activeSet.has(name));
+
+  let available = namedPlayers
+    .map((name, idx) => ({ name, idx }))
+    .filter((item) => !state.usedStarters.includes(item.name));
+
+  // Quando todos já foram sorteados, reinicia o ciclo (evitando repetir o último imediato)
+  if (available.length === 0) {
+    state.usedStarters = [];
+    available = namedPlayers.map((name, idx) => ({ name, idx }));
+    if (namedPlayers.length >= 2 && state.lastStarterName) {
+      const withoutLast = available.filter((item) => item.name !== state.lastStarterName);
+      if (withoutLast.length > 0) available = withoutLast;
+    }
+  }
+
+  const chosen = available[Math.floor(Math.random() * available.length)];
+  state.usedStarters.push(chosen.name);
+  state.lastStarterName = chosen.name;
+  savePersisted();
+  return chosen.idx;
+}
+
+function updateStarterCycleBadge(totalPlayers) {
+  const badge = document.getElementById("starter-cycle-badge");
+  if (!badge) return;
+  const count = Math.min(state.usedStarters.length, totalPlayers);
+  badge.textContent = count === totalPlayers
+    ? `Ciclo completo (${count}/${totalPlayers}) · próximo reinicia`
+    : `Sorteado ${count} de ${totalPlayers} neste ciclo`;
+}
+
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -323,6 +369,7 @@ const screens = {
   reveal: document.getElementById("screen-reveal"),
   play: document.getElementById("screen-play"),
   voteSecret: document.getElementById("screen-vote-secret"),
+  preReveal: document.getElementById("screen-pre-reveal"),
   guess: document.getElementById("screen-guess"),
   result: document.getElementById("screen-result")
 };
@@ -345,6 +392,7 @@ function showScreen(name) {
     if (name === "reveal") subtitle.textContent = "Distribuindo cartas em segredo";
     if (name === "play") subtitle.textContent = "Discussão em andamento";
     if (name === "voteSecret") subtitle.textContent = "Votação secreta";
+    if (name === "preReveal") subtitle.textContent = "Aguardando revelação";
     if (name === "guess") subtitle.textContent = "Chance extra do impostor";
     if (name === "result") subtitle.textContent = "Resultado e pontuação";
   }
@@ -738,7 +786,8 @@ function startRound() {
     })),
     revealIndex: 0,
     cardFlipped: false,
-    starterIndex: Math.floor(Math.random() * namedPlayers.length),
+    hasSeenCard: false,
+    starterIndex: pickNextStarter(namedPlayers),
 
     // Votação aberta
     selectedVotes: new Set(),
@@ -792,6 +841,8 @@ function renderRevealStep(instantReset = false) {
     roleCardInner.classList.remove("flipped");
   }
   r.cardFlipped = false;
+  r.hasSeenCard = false;
+  document.getElementById("role-card-scene").classList.remove("holding");
 
   const dotsEl = document.getElementById("reveal-dots");
   dotsEl.innerHTML = "";
@@ -866,25 +917,80 @@ function renderRevealStep(instantReset = false) {
 
   btnNextPlayer.disabled = true;
   btnNextPlayer.textContent = idx + 1 < total
-    ? `Esconder e passar para ${r.players[idx + 1].name}`
-    : "Esconder e começar discussão";
-  document.getElementById("reveal-footer-tip").textContent = "Toque na carta acima para revelar seu papel";
+    ? `Passar para ${r.players[idx + 1].name}`
+    : "Começar discussão";
+  document.getElementById("reveal-footer-tip").textContent = "Mantenha o dedo pressionado na carta para ver seu papel";
 }
 
-document.getElementById("btn-flip-open").addEventListener("click", () => {
+const roleCardScene = document.getElementById("role-card-scene");
+const flipTriggerEl = document.getElementById("btn-flip-open");
+
+function setCardHeld(isHeld, instant = false) {
   const r = state.round;
-  if (!r || r.cardFlipped) return;
-  r.cardFlipped = true;
-  roleCardInner.classList.add("flipped");
-  if (r.players[r.revealIndex].isImpostor) sfx.flipImpostor();
-  else sfx.flipCrew();
-  btnNextPlayer.disabled = false;
-  document.getElementById("reveal-footer-tip").textContent = "Memorize e toque no botão abaixo antes de passar o celular";
+  if (!r || state.screen !== "reveal") return;
+
+  if (isHeld) {
+    if (r.cardFlipped) return;
+    r.cardFlipped = true;
+    r.hasSeenCard = true;
+    roleCardScene.classList.add("holding");
+    roleCardInner.classList.add("flipped");
+    if (r.players[r.revealIndex].isImpostor) sfx.flipImpostor();
+    else sfx.flipCrew();
+    document.getElementById("reveal-footer-tip").textContent = "Solte o dedo quando terminar de ler";
+  } else {
+    if (!r.cardFlipped && !instant) return;
+    r.cardFlipped = false;
+    roleCardScene.classList.remove("holding");
+    if (instant) {
+      roleCardInner.classList.add("instant");
+      roleCardInner.classList.remove("flipped");
+      void roleCardInner.offsetWidth;
+      roleCardInner.classList.remove("instant");
+    } else {
+      roleCardInner.classList.remove("flipped");
+      sfx.hide();
+    }
+    if (r.hasSeenCard) {
+      btnNextPlayer.disabled = false;
+      document.getElementById("reveal-footer-tip").textContent = "Pronto! Segure de novo se quiser rever, ou passe adiante";
+    }
+  }
+}
+
+roleCardScene.addEventListener("contextmenu", (e) => e.preventDefault());
+
+roleCardScene.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  e.preventDefault();
+  setCardHeld(true);
+});
+
+window.addEventListener("pointerup", () => setCardHeld(false));
+window.addEventListener("pointercancel", () => setCardHeld(false));
+window.addEventListener("blur", () => setCardHeld(false, true));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) setCardHeld(false, true);
+});
+
+flipTriggerEl.addEventListener("keydown", (e) => {
+  if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+    e.preventDefault();
+    setCardHeld(true);
+  }
+});
+
+flipTriggerEl.addEventListener("keyup", (e) => {
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    setCardHeld(false);
+  }
 });
 
 btnNextPlayer.addEventListener("click", () => {
   const r = state.round;
-  if (!r || !r.cardFlipped) return;
+  if (!r || !r.hasSeenCard) return;
+  setCardHeld(false, true);
   sfx.hide();
   if (r.revealIndex + 1 < r.players.length) {
     r.revealIndex += 1;
@@ -907,6 +1013,7 @@ function startPlayScreen() {
   if (!r) return;
   const totalImp = r.players.filter((p) => p.isImpostor).length;
   document.getElementById("starter-name").textContent = r.players[r.starterIndex].name;
+  updateStarterCycleBadge(r.players.length);
   document.getElementById("round-meta-pill").textContent =
     `${totalImp} ${totalImp === 1 ? "impostor" : "impostores"} · ${r.players.length} jogadores`;
 
@@ -1010,10 +1117,10 @@ document.getElementById("btn-reroll-starter").addEventListener("click", () => {
   const r = state.round;
   if (!r || r.players.length < 2) return;
   sfx.tap();
-  let next = Math.floor(Math.random() * r.players.length);
-  if (next === r.starterIndex) next = (next + 1) % r.players.length;
+  const next = pickNextStarter(r.players.map((p) => p.name));
   r.starterIndex = next;
   document.getElementById("starter-name").textContent = r.players[next].name;
+  updateStarterCycleBadge(r.players.length);
 });
 
 // Votação aberta
@@ -1227,14 +1334,48 @@ function finalizeVotingAndAdvance() {
 
   computeTallyAndOutcome();
   applyBaseScores();
+  openPreRevealScreen();
+}
 
+function openPreRevealScreen() {
+  const r = state.round;
+  if (!r) return;
+  const totalImp = r.players.filter((p) => p.isImpostor).length;
+  const titleEl = document.getElementById("pre-reveal-title");
+  const subEl = document.getElementById("pre-reveal-subtitle");
+  const metaEl = document.getElementById("pre-reveal-meta");
+  const btnEl = document.getElementById("btn-do-reveal");
+
+  if (!r.votesDone) {
+    titleEl.textContent = "Hora de revelar!";
+    subEl.textContent = "Reúnam todo mundo para olhar a tela antes de descobrir quem estava fingindo.";
+    metaEl.textContent = "Votação pulada";
+  } else if (r.voteMode === "secret") {
+    const totalBallots = Object.values(r.secretVotes).reduce((sum, arr) => sum + arr.length, 0);
+    titleEl.textContent = "Votação encerrada!";
+    subEl.textContent = "Todos já votaram em segredo. Reúnam o grupo para olhar a tela!";
+    metaEl.textContent = `${totalBallots} ${totalBallots === 1 ? "voto computado" : "votos computados"}`;
+  } else {
+    titleEl.textContent = "Acusação registrada!";
+    subEl.textContent = "Reúnam todo mundo para olhar a tela antes de revelar o resultado.";
+    metaEl.textContent = `${r.selectedVotes.size} ${r.selectedVotes.size === 1 ? "suspeito escolhido" : "suspeitos escolhidos"}`;
+  }
+
+  btnEl.textContent = totalImp === 1 ? "Revelar o impostor" : "Revelar os impostores";
+  sfx.suspense();
+  showScreen("preReveal");
+}
+
+document.getElementById("btn-do-reveal").addEventListener("click", () => {
+  const r = state.round;
+  if (!r) return;
   if (state.allowBonusGuess) {
     sfx.flipImpostor();
     openGuessScreen();
   } else {
     showResultScreen();
   }
-}
+});
 
 function computeTallyAndOutcome() {
   const r = state.round;
