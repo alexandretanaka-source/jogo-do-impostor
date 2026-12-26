@@ -1,8 +1,9 @@
-const CACHE_NAME = "impostor-pwa-v1";
+const CACHE_NAME = "impostor-pwa-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./words.js",
   "./app.js",
   "./manifest.json",
   "./icons/icon-192.png",

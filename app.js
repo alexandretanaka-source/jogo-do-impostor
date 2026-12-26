@@ -1,134 +1,19 @@
 // =========================================================================
-// IMPOSTOR — PWA Logic (100% Offline-ready)
+// IMPOSTOR — PWA Logic v2
+// Dica específica da palavra + Votação secreta + Quadro de pontuação
 // =========================================================================
 
-const WORD_BANK = {
-  comidas: {
-    label: "Comidas e Bebidas",
-    words: [
-      "Pizza", "Feijoada", "Coxinha", "Pão de queijo", "Brigadeiro", "Açaí",
-      "Pastel", "Churrasco", "Lasanha", "Hambúrguer", "Sushi", "Tacos",
-      "Pipoca", "Sorvete", "Chocolate", "Café", "Suco de laranja", "Guaraná",
-      "Pudim", "Bolo de cenoura", "Tapioca", "Cuscuz", "Pão francês", "Queijo",
-      "Abacaxi", "Melancia", "Morango", "Banana", "Manga", "Batata frita",
-      "Strogonoff", "Macarronada", "Misto quente", "Panqueca", "Milkshake",
-      "Água de coco", "Moqueca", "Acarajé", "Paçoca", "Canjica", "Miojo",
-      "Hot dog", "Esfiha", "Kibe", "Beijinho", "Churros"
-    ]
-  },
-  lugares: {
-    label: "Lugares",
-    words: [
-      "Praia", "Aeroporto", "Hospital", "Escola", "Cinema", "Padaria",
-      "Supermercado", "Academia", "Restaurante", "Shopping", "Biblioteca",
-      "Estádio", "Parque", "Zoológico", "Museu", "Igreja", "Farmácia",
-      "Banco", "Hotel", "Elevador", "Metrô", "Rodoviária", "Cemitério",
-      "Circo", "Oficina", "Salão de beleza", "Pet shop", "Posto de gasolina",
-      "Fazenda", "Floresta", "Deserto", "Ilha", "Montanha", "Cachoeira",
-      "Piscina", "Quadra", "Teatro", "Aquário", "Delegacia", "Churrascaria",
-      "Sorveteria", "Boate", "Campinho", "Cobertura", "Submarino", "Castelo"
-    ]
-  },
-  profissoes: {
-    label: "Profissões",
-    words: [
-      "Médico", "Professor", "Bombeiro", "Policial", "Advogado", "Cozinheiro",
-      "Piloto", "Dentista", "Veterinário", "Astronauta", "Detetive", "Músico",
-      "Arquiteto", "Engenheiro", "Eletricista", "Mecânico", "Cabeleireiro",
-      "Jornalista", "Fotógrafo", "Juiz", "Gari", "Carteiro", "Taxista",
-      "Enfermeiro", "Psicólogo", "Pintor", "Ator", "Atleta", "Streamer",
-      "Programador", "Barbeiro", "Padeiro", "Farmacêutico", "Biólogo",
-      "Garçom", "Mágico", "Palhaço", "Cientista", "Agricultor", "Marinheiro"
-    ]
-  },
-  animais: {
-    label: "Animais",
-    words: [
-      "Cachorro", "Gato", "Leão", "Elefante", "Girafa", "Macaco", "Tubarão",
-      "Golfinho", "Pinguim", "Águia", "Coruja", "Papagaio", "Cobra", "Jacaré",
-      "Tartaruga", "Sapo", "Cavalo", "Vaca", "Porco", "Galinha", "Coelho",
-      "Hamster", "Urso", "Panda", "Canguru", "Zebra", "Hipopótamo", "Baleia",
-      "Polvo", "Aranha", "Borboleta", "Abelha", "Formiga", "Capivara", "Tucano",
-      "Onça", "Preguiça", "Lobo", "Raposa", "Tamanduá", "Morcego", "Camaleão"
-    ]
-  },
-  objetos: {
-    label: "Objetos",
-    words: [
-      "Guarda-chuva", "Espelho", "Relógio", "Mochila", "Chave", "Tesoura",
-      "Travesseiro", "Escova de dentes", "Ventilador", "Geladeira", "Liquidificador",
-      "Controle remoto", "Lanterna", "Óculos", "Caderno", "Caneta", "Violão",
-      "Fones de ouvido", "Carregador", "Garrafa", "Panela", "Vassoura",
-      "Sofá", "Tapete", "Cadeira", "Mesa", "Bicicleta", "Almofada", "Bola",
-      "Martelo", "Escada", "Toalha", "Carteira", "Perfume", "Anel",
-      "Capacete", "Lanterna de cabeça", "Termômetro", "Relógio de pulso", "Algemas", "Binóculo"
-    ]
-  },
-  esportes: {
-    label: "Esportes e Jogos",
-    words: [
-      "Futebol", "Vôlei", "Basquete", "Natação", "Tênis", "Futsal", "Surfe",
-      "Skate", "Boxe", "Judô", "Karatê", "Ciclismo", "Corrida", "Xadrez",
-      "Baralho", "Truco", "Dominó", "Sinuca", "Boliche", "Golfe", "Handebol",
-      "Atletismo", "Ginástica", "Escalada", "Pebolim", "Pingue-pongue",
-      "Esconde-esconde", "Pega-pega", "Queimada", "Videogame", "Uno", "Banco Imobiliário",
-      "Fórmula 1", "Capoeira", "Beach tennis", "Remo"
-    ]
-  },
-  cultura: {
-    label: "Cultura Pop",
-    words: [
-      "Batman", "Homem-Aranha", "Harry Potter", "Star Wars", "Naruto", "Pikachu",
-      "Super Mario", "Minecraft", "Fortnite", "Barbie", "Shrek", "Bob Esponja",
-      "Simpsons", "Vingadores", "Jurassic Park", "Titanic", "Rei Leão", "Toy Story",
-      "Frozen", "Chaves", "Turma da Mônica", "Stranger Things", "Round 6",
-      "Sonic", "Goku", "Yoda", "Darth Vader", "Coringa", "Woody", "Scooby-Doo",
-      "Pantera Negra", "Sherlock Holmes", "Indiana Jones", "Avatar", "Minions"
-    ]
-  },
-  tecnologia: {
-    label: "Tecnologia",
-    words: [
-      "Celular", "Notebook", "Wi-Fi", "Bluetooth", "Instagram", "WhatsApp",
-      "YouTube", "TikTok", "Spotify", "Netflix", "Drone", "Robô", "Satélite",
-      "GPS", "Impressora", "Teclado", "Mouse", "Câmera", "Smartwatch",
-      "Pen drive", "QR Code", "Senha", "E-mail", "Podcast", "Meme", "Emoji",
-      "Bateria", "Tela", "Fone sem fio", "Console", "Realidade virtual", "Pix"
-    ]
-  },
-  viagem: {
-    label: "Viagem e Natureza",
-    words: [
-      "Avião", "Navio", "Trem", "Ônibus", "Passaporte", "Mala", "Mapa",
-      "Bússola", "Vulcão", "Neve", "Arco-íris", "Trovão", "Furacão",
-      "Lua", "Sol", "Estrela", "Planeta", "Rio", "Oceano", "Selva",
-      "Acampamento", "Barraca", "Fogueira", "Trilha", "Farol", "Ponte",
-      "Cruzeiro", "Helicóptero", "Balão", "Cataratas", "Duna", "Aurora boreal"
-    ]
-  },
-  corpo: {
-    label: "Corpo e Saúde",
-    words: [
-      "Coração", "Cérebro", "Olho", "Nariz", "Orelha", "Dente", "Cabelo",
-      "Mão", "Pé", "Joelho", "Cotovelo", "Umbigo", "Sobrancelha", "Cílios",
-      "Língua", "Pulmão", "Estômago", "Sangue", "Ombro", "Tornozelo",
-      "Curativo", "Injeção", "Remédio", "Raio-X", "Ambulância", "Febre",
-      "Tosse", "Espirro", "Bocejo", "Soluço", "Cãibra", "Sono", "Suor"
-    ]
-  }
-};
+const WORD_BANK = window.WORD_BANK || {};
 
-// =========================================================================
-// ESTADO
-// =========================================================================
-const STORAGE_KEY = "impostor_pwa_state_v2";
+const STORAGE_KEY = "impostor_pwa_state_v3";
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 15;
 
 const state = {
   players: ["Ana", "Bruno", "Carla", "Diego", "Elena"],
   impostorCount: 1,
-  showCategoryHint: true,
+  hintMode: "word", // "word" | "category" | "none"
+  voteMode: "secret", // "secret" | "open"
   impostorsKnowEachOther: true,
   allowBonusGuess: true,
   bonusPoints: 2,
@@ -137,26 +22,28 @@ const state = {
   customCategoryName: "",
   customWordsRaw: "",
   soundEnabled: true,
-  theme: "auto", // "auto" | "light" | "dark"
+  theme: "auto",
   installDismissed: false,
 
   screen: "setup",
   usedWordKeys: [],
   round: null,
   scores: { crew: 0, impostors: 0 },
-  playerScores: {} // { [name]: number }
+  // { [name]: { total, hits, impWins, bonuses } }
+  playerStats: {}
 };
 
 let timerInterval = null;
 let audioCtx = null;
 let deferredInstallPrompt = null;
+let resetConfirmTimer = null;
 
 // =========================================================================
 // PERSISTÊNCIA
 // =========================================================================
 function loadPersisted() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("impostor_pwa_state_v2");
     if (!raw) return;
     const p = JSON.parse(raw);
     if (Array.isArray(p.players) && p.players.length >= MIN_PLAYERS && p.players.length <= MAX_PLAYERS) {
@@ -165,7 +52,12 @@ function loadPersisted() {
     if (typeof p.impostorCount === "number") {
       state.impostorCount = clampImpostors(p.impostorCount, state.players.length);
     }
-    if (typeof p.showCategoryHint === "boolean") state.showCategoryHint = p.showCategoryHint;
+    if (["word", "category", "none"].includes(p.hintMode)) {
+      state.hintMode = p.hintMode;
+    } else if (typeof p.showCategoryHint === "boolean") {
+      state.hintMode = p.showCategoryHint ? "word" : "none";
+    }
+    if (["secret", "open"].includes(p.voteMode)) state.voteMode = p.voteMode;
     if (typeof p.impostorsKnowEachOther === "boolean") state.impostorsKnowEachOther = p.impostorsKnowEachOther;
     if (typeof p.allowBonusGuess === "boolean") state.allowBonusGuess = p.allowBonusGuess;
     if ([1, 2, 3].includes(p.bonusPoints)) state.bonusPoints = p.bonusPoints;
@@ -181,8 +73,15 @@ function loadPersisted() {
     if (p.scores && typeof p.scores.crew === "number" && typeof p.scores.impostors === "number") {
       state.scores = p.scores;
     }
-    if (p.playerScores && typeof p.playerScores === "object") {
-      state.playerScores = p.playerScores;
+    if (p.playerStats && typeof p.playerStats === "object") {
+      state.playerStats = p.playerStats;
+    } else if (p.playerScores && typeof p.playerScores === "object") {
+      // Migração suave do formato v2
+      for (const [k, v] of Object.entries(p.playerScores)) {
+        if (typeof v === "number" && v > 0) {
+          state.playerStats[k] = { total: v, hits: 0, impWins: 0, bonuses: 0 };
+        }
+      }
     }
   } catch {
     // Sem acesso a localStorage
@@ -194,7 +93,8 @@ function savePersisted() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       players: state.players,
       impostorCount: state.impostorCount,
-      showCategoryHint: state.showCategoryHint,
+      hintMode: state.hintMode,
+      voteMode: state.voteMode,
       impostorsKnowEachOther: state.impostorsKnowEachOther,
       allowBonusGuess: state.allowBonusGuess,
       bonusPoints: state.bonusPoints,
@@ -205,7 +105,7 @@ function savePersisted() {
       soundEnabled: state.soundEnabled,
       theme: state.theme,
       scores: state.scores,
-      playerScores: state.playerScores
+      playerStats: state.playerStats
     }));
   } catch {
     // Ignora
@@ -213,7 +113,7 @@ function savePersisted() {
 }
 
 // =========================================================================
-// TEMA CLARO / ESCURO
+// TEMA
 // =========================================================================
 function isDarkActive() {
   if (state.theme === "dark") return true;
@@ -260,6 +160,10 @@ function playTone(freq, duration = 0.09, type = "sine", volume = 0.08, delay = 0
 
 const sfx = {
   tap: () => playTone(520, 0.055, "triangle", 0.05),
+  vote: () => {
+    playTone(480, 0.07, "triangle", 0.06, 0);
+    playTone(620, 0.09, "triangle", 0.06, 0.05);
+  },
   flipCrew: () => {
     playTone(440, 0.1, "sine", 0.07, 0);
     playTone(660, 0.16, "sine", 0.07, 0.07);
@@ -323,11 +227,19 @@ function normalizeWord(str) {
     .trim();
 }
 
-function parseCustomWords() {
+function parseCustomEntries() {
+  const catLabel = state.customCategoryName.trim() || "Personalizada";
   return state.customWordsRaw
     .split(/[,;\n]+/)
-    .map((w) => w.trim())
-    .filter((w) => w.length > 0);
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+    .map((entry) => {
+      const parts = entry.split("|");
+      const word = parts[0].trim();
+      const hint = parts.length > 1 ? parts.slice(1).join("|").trim() : "";
+      return { word, hint, categoryLabel: catLabel };
+    })
+    .filter((item) => item.word.length > 0);
 }
 
 function getActiveWordPool() {
@@ -335,16 +247,23 @@ function getActiveWordPool() {
   for (const catKey of state.selectedCategories) {
     const cat = WORD_BANK[catKey];
     if (!cat) continue;
-    for (const word of cat.words) {
-      pool.push({ key: `${catKey}:${word}`, word, categoryLabel: cat.label });
+    for (const [word, hint] of cat.items) {
+      pool.push({
+        key: `${catKey}:${word}`,
+        word,
+        hint,
+        categoryLabel: cat.label
+      });
     }
   }
-  const customWords = parseCustomWords();
-  if (customWords.length > 0) {
-    const label = state.customCategoryName.trim() || "Personalizada";
-    for (const word of customWords) {
-      pool.push({ key: `custom:${word}`, word, categoryLabel: label });
-    }
+  const customEntries = parseCustomEntries();
+  for (const item of customEntries) {
+    pool.push({
+      key: `custom:${item.word}`,
+      word: item.word,
+      hint: item.hint || `Tema: ${item.categoryLabel}`,
+      categoryLabel: item.categoryLabel
+    });
   }
   return pool;
 }
@@ -385,9 +304,15 @@ function stopTimer() {
   }
 }
 
-function addPlayerPoints(name, delta) {
-  state.playerScores[name] = (state.playerScores[name] || 0) + delta;
-  if (state.playerScores[name] < 0) state.playerScores[name] = 0;
+function ensureStat(name) {
+  if (!state.playerStats[name]) {
+    state.playerStats[name] = { total: 0, hits: 0, impWins: 0, bonuses: 0 };
+  }
+  return state.playerStats[name];
+}
+
+function formatPts(n) {
+  return `${n} ${n === 1 ? "pt" : "pts"}`;
 }
 
 // =========================================================================
@@ -397,6 +322,7 @@ const screens = {
   setup: document.getElementById("screen-setup"),
   reveal: document.getElementById("screen-reveal"),
   play: document.getElementById("screen-play"),
+  voteSecret: document.getElementById("screen-vote-secret"),
   guess: document.getElementById("screen-guess"),
   result: document.getElementById("screen-result")
 };
@@ -413,12 +339,14 @@ function showScreen(name) {
   if (name === "setup") {
     btnHome.classList.add("hidden");
     subtitle.textContent = "Jogo de palavras em grupo";
+    renderSetupScorePreview();
   } else {
     btnHome.classList.remove("hidden");
     if (name === "reveal") subtitle.textContent = "Distribuindo cartas em segredo";
     if (name === "play") subtitle.textContent = "Discussão em andamento";
+    if (name === "voteSecret") subtitle.textContent = "Votação secreta";
     if (name === "guess") subtitle.textContent = "Chance extra do impostor";
-    if (name === "result") subtitle.textContent = "Fim da rodada";
+    if (name === "result") subtitle.textContent = "Resultado e pontuação";
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -510,9 +438,25 @@ function renderCounts() {
   rowImpostorsKnow.classList.toggle("hidden", state.impostorCount < 2);
   rowBonusPoints.classList.toggle("hidden", !state.allowBonusGuess);
 
-  document.getElementById("toggle-hint").checked = state.showCategoryHint;
   document.getElementById("toggle-impostors-know").checked = state.impostorsKnowEachOther;
   document.getElementById("toggle-bonus-guess").checked = state.allowBonusGuess;
+
+  document.querySelectorAll(".hint-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.hint === state.hintMode);
+  });
+  const hintDescMap = {
+    word: "Mostra uma pista próxima da palavra secreta",
+    category: "Mostra apenas a categoria da palavra",
+    none: "Modo difícil: impostor não recebe dica"
+  };
+  document.getElementById("hint-mode-desc").textContent = hintDescMap[state.hintMode];
+
+  document.querySelectorAll(".vote-mode-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.vote === state.voteMode);
+  });
+  document.getElementById("vote-mode-desc").textContent = state.voteMode === "secret"
+    ? "Cada pessoa vota sem ninguém ver"
+    : "O grupo acusa junto em uma única tela";
 
   document.querySelectorAll(".bonus-pill").forEach((btn) => {
     btn.classList.toggle("active", Number(btn.dataset.bonus) === state.bonusPoints);
@@ -539,7 +483,7 @@ function renderCategories() {
 
     const sub = document.createElement("span");
     sub.className = "cat-btn-count tabular-nums";
-    sub.textContent = `${cat.words.length} palavras`;
+    sub.textContent = `${cat.items.length} palavras`;
 
     btn.appendChild(title);
     btn.appendChild(sub);
@@ -556,7 +500,7 @@ function renderCategories() {
     categoryGridEl.appendChild(btn);
   });
 
-  const customWords = parseCustomWords();
+  const customWords = parseCustomEntries();
   if (customWords.length > 0) {
     customCountBadge.classList.remove("hidden");
     customCountBadge.textContent = `${customWords.length} ${customWords.length === 1 ? "palavra" : "palavras"}`;
@@ -569,15 +513,77 @@ function renderCategories() {
   btnToggleAllCats.textContent = allSelected ? "Desmarcar todas" : "Marcar todas";
   wordPoolCountEl.textContent = pool.length === 0
     ? "Nenhuma palavra disponível"
-    : `${pool.length} palavras ativas no sorteio`;
+    : `${pool.length} palavras com dicas ativas`;
 
   if (pool.length > 0) setupErrorEl.classList.add("hidden");
+}
+
+function buildRankingRows(container) {
+  const entries = Object.entries(state.playerStats)
+    .filter(([, s]) => s && s.total > 0)
+    .sort((a, b) => b[1].total - a[1].total || b[1].hits - a[1].hits || a[0].localeCompare(b[0], "pt-BR"));
+
+  container.innerHTML = "";
+  entries.forEach(([name, stats], idx) => {
+    const row = document.createElement("div");
+    row.className = "rank-row";
+
+    const left = document.createElement("div");
+    left.className = "inline-flex-row";
+
+    const pos = document.createElement("span");
+    pos.className = idx === 0 ? "rank-pos gold tabular-nums" : "rank-pos tabular-nums";
+    pos.textContent = String(idx + 1);
+
+    const textWrap = document.createElement("div");
+    textWrap.style.minWidth = "0";
+
+    const nm = document.createElement("span");
+    nm.className = "truncate";
+    nm.style.display = "block";
+    nm.style.fontWeight = "700";
+    nm.textContent = name;
+
+    const details = [];
+    if (stats.hits > 0) details.push(`${stats.hits} ${stats.hits === 1 ? "acerto" : "acertos"}`);
+    if (stats.impWins > 0) details.push(`${stats.impWins}x escapou`);
+    if (stats.bonuses > 0) details.push(`${stats.bonuses}x palavra`);
+
+    textWrap.appendChild(nm);
+    if (details.length > 0) {
+      const meta = document.createElement("span");
+      meta.className = "rank-meta";
+      meta.textContent = details.join(" · ");
+      textWrap.appendChild(meta);
+    }
+
+    left.appendChild(pos);
+    left.appendChild(textWrap);
+
+    const val = document.createElement("span");
+    val.className = "rank-pts tabular-nums";
+    val.textContent = formatPts(stats.total);
+
+    row.appendChild(left);
+    row.appendChild(val);
+    container.appendChild(row);
+  });
+
+  return entries.length;
+}
+
+function renderSetupScorePreview() {
+  const wrap = document.getElementById("setup-score-preview");
+  const list = document.getElementById("setup-ranking-list");
+  const count = buildRankingRows(list);
+  wrap.classList.toggle("hidden", count === 0);
 }
 
 function renderSetupControls() {
   renderPlayers();
   renderCounts();
   renderCategories();
+  renderSetupScorePreview();
 }
 
 function renderSoundIcon() {
@@ -625,10 +631,22 @@ btnImpostorsPlus.addEventListener("click", () => {
   renderCounts();
 });
 
-document.getElementById("toggle-hint").addEventListener("change", (e) => {
-  sfx.tap();
-  state.showCategoryHint = e.target.checked;
-  savePersisted();
+document.querySelectorAll(".hint-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    sfx.tap();
+    state.hintMode = btn.dataset.hint;
+    savePersisted();
+    renderCounts();
+  });
+});
+
+document.querySelectorAll(".vote-mode-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    sfx.tap();
+    state.voteMode = btn.dataset.vote;
+    savePersisted();
+    renderCounts();
+  });
 });
 
 document.getElementById("toggle-impostors-know").addEventListener("change", (e) => {
@@ -709,7 +727,10 @@ function startRound() {
 
   state.round = {
     word: chosen.word,
+    hint: chosen.hint,
     categoryLabel: chosen.categoryLabel,
+    hintMode: state.hintMode,
+    voteMode: state.voteMode,
     bonusValue: state.bonusPoints,
     players: namedPlayers.map((name, i) => ({
       name,
@@ -718,18 +739,33 @@ function startRound() {
     revealIndex: 0,
     cardFlipped: false,
     starterIndex: Math.floor(Math.random() * namedPlayers.length),
+
+    // Votação aberta
     selectedVotes: new Set(),
+
+    // Votação secreta: { [voterIdx]: [targetIdx, ...] }
+    secretVoterIndex: 0,
+    secretBallotSelection: new Set(),
+    secretVotes: {},
+    voteCounts: [],
+    topVotedIndices: [],
+    votesDone: false,
+
+    // Cronômetro
     remainingSeconds: state.timerDuration,
     elapsedSeconds: 0,
     timerRunning: true,
     alarmPlayed: false,
-    // Resultado e pontuação da rodada (idempotente)
+
+    // Pontuação & resultado (idempotente)
     outcome: null, // "crew" | "partial" | "escaped" | "skipped"
     guessAttempted: false,
     guessText: "",
     guessCorrect: false,
     baseScored: false,
-    bonusScored: false
+    bonusScored: false,
+    // [{ votePts, impPts, bonusPts, reasons: [] }]
+    roundBreakdown: namedPlayers.map(() => ({ votePts: 0, impPts: 0, bonusPts: 0, reasons: [] }))
   };
 
   sfx.tap();
@@ -772,6 +808,9 @@ function renderRevealStep(instantReset = false) {
   const iconWrap = document.getElementById("role-icon-wrap");
   const catLabel = document.getElementById("role-category-label");
   const mainText = document.getElementById("role-main-text");
+  const hintBox = document.getElementById("role-hint-box");
+  const hintBoxLabel = document.getElementById("role-hint-box-label");
+  const hintBoxText = document.getElementById("role-hint-box-text");
   const subText = document.getElementById("role-sub-text");
   const partnersBox = document.getElementById("role-partners-box");
 
@@ -782,10 +821,25 @@ function renderRevealStep(instantReset = false) {
     iconWrap.innerHTML = `<svg class="text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.75"/><path d="M4 4l16 16"/></svg>`;
     mainText.textContent = "Finja que sabe!";
     mainText.className = "role-word error";
-    catLabel.textContent = state.showCategoryHint
-      ? `Dica (categoria): ${r.categoryLabel}`
-      : "Sem dica de categoria";
-    subText.textContent = "Você não sabe a palavra secreta. Ouça as pistas dos outros e tente disfarçar!";
+    mainText.style.fontSize = "26px";
+
+    if (r.hintMode === "word") {
+      catLabel.textContent = "";
+      hintBox.classList.remove("hidden");
+      hintBoxLabel.textContent = "Dica do que falar";
+      hintBoxText.textContent = r.hint;
+      subText.textContent = "Use a dica e ouça as pistas dos outros para disfarçar!";
+    } else if (r.hintMode === "category") {
+      catLabel.textContent = "";
+      hintBox.classList.remove("hidden");
+      hintBoxLabel.textContent = "Dica (categoria)";
+      hintBoxText.textContent = r.categoryLabel;
+      subText.textContent = "Você não sabe a palavra secreta. Tente descobrir e disfarçar!";
+    } else {
+      catLabel.textContent = "Sem dica nesta rodada";
+      hintBox.classList.add("hidden");
+      subText.textContent = "Preste atenção no que os outros falarem e improvise!";
+    }
 
     const partners = r.players.filter((p, pIdx) => p.isImpostor && pIdx !== idx).map((p) => p.name);
     if (state.impostorsKnowEachOther && partners.length > 0) {
@@ -804,7 +858,9 @@ function renderRevealStep(instantReset = false) {
     catLabel.textContent = `Categoria: ${r.categoryLabel}`;
     mainText.textContent = r.word;
     mainText.className = "role-word";
-    subText.textContent = "Dê uma pista sutil para provar que sabe, mas sem entregar a palavra ao impostor!";
+    mainText.style.fontSize = "32px";
+    hintBox.classList.add("hidden");
+    subText.textContent = "Dê uma pista sutil para provar que sabe, sem entregar a palavra ao impostor!";
     partnersBox.classList.add("hidden");
   }
 
@@ -839,7 +895,7 @@ btnNextPlayer.addEventListener("click", () => {
 });
 
 // =========================================================================
-// TELA 3: DISCUSSÃO E VOTAÇÃO
+// TELA 3: DISCUSSÃO
 // =========================================================================
 const timerDisplayEl = document.getElementById("timer-display");
 const timerLabelEl = document.getElementById("timer-label");
@@ -853,11 +909,18 @@ function startPlayScreen() {
   document.getElementById("starter-name").textContent = r.players[r.starterIndex].name;
   document.getElementById("round-meta-pill").textContent =
     `${totalImp} ${totalImp === 1 ? "impostor" : "impostores"} · ${r.players.length} jogadores`;
-  document.getElementById("vote-instruction").textContent = totalImp === 1
-    ? "Toque em 1 jogador para acusar (opcional)"
-    : `Toque em até ${totalImp} jogadores para acusar (opcional)`;
 
-  renderVoteGrid();
+  const isSecret = r.voteMode === "secret";
+  document.getElementById("play-secret-panel").classList.toggle("hidden", !isSecret);
+  document.getElementById("play-open-panel").classList.toggle("hidden", isSecret);
+
+  if (!isSecret) {
+    document.getElementById("vote-instruction").textContent = totalImp === 1
+      ? "Toque em 1 jogador para acusar (opcional)"
+      : `Toque em até ${totalImp} jogadores para acusar (opcional)`;
+    renderOpenVoteGrid();
+  }
+
   updateTimerDisplay();
   startTimerLoop();
   showScreen("play");
@@ -953,7 +1016,8 @@ document.getElementById("btn-reroll-starter").addEventListener("click", () => {
   document.getElementById("starter-name").textContent = r.players[next].name;
 });
 
-function renderVoteGrid() {
+// Votação aberta
+function renderOpenVoteGrid() {
   const r = state.round;
   if (!r) return;
   const totalImp = r.players.filter((p) => p.isImpostor).length;
@@ -982,15 +1046,13 @@ function renderVoteGrid() {
       sfx.tap();
       if (r.selectedVotes.has(idx)) {
         r.selectedVotes.delete(idx);
-      } else {
-        if (totalImp === 1) {
-          r.selectedVotes.clear();
-          r.selectedVotes.add(idx);
-        } else if (r.selectedVotes.size < totalImp) {
-          r.selectedVotes.add(idx);
-        }
+      } else if (totalImp === 1) {
+        r.selectedVotes.clear();
+        r.selectedVotes.add(idx);
+      } else if (r.selectedVotes.size < totalImp) {
+        r.selectedVotes.add(idx);
       }
-      renderVoteGrid();
+      renderOpenVoteGrid();
     });
 
     grid.appendChild(btn);
@@ -1002,24 +1064,168 @@ function renderVoteGrid() {
     : (state.allowBonusGuess ? "Pular votação e ir ao palpite" : "Pular votação e revelar");
 }
 
-function evaluateOutcome() {
-  const r = state.round;
-  const impostorIndices = r.players
-    .map((p, idx) => (p.isImpostor ? idx : -1))
-    .filter((i) => i >= 0);
-  const votes = Array.from(r.selectedVotes);
-  if (votes.length === 0) return "skipped";
-  const caughtCount = votes.filter((i) => r.players[i].isImpostor).length;
-  if (caughtCount === impostorIndices.length) return "crew";
-  if (caughtCount > 0) return "partial";
-  return "escaped";
-}
-
 document.getElementById("btn-confirm-vote").addEventListener("click", () => {
   const r = state.round;
   if (!r) return;
   stopTimer();
-  r.outcome = evaluateOutcome();
+  r.votesDone = r.selectedVotes.size > 0;
+  finalizeVotingAndAdvance();
+});
+
+document.getElementById("btn-skip-all-vote").addEventListener("click", () => {
+  const r = state.round;
+  if (!r) return;
+  stopTimer();
+  r.votesDone = false;
+  r.secretVotes = {};
+  r.selectedVotes.clear();
+  finalizeVotingAndAdvance();
+});
+
+// =========================================================================
+// TELA 4: VOTAÇÃO SECRETA (PASSAR O CELULAR)
+// =========================================================================
+const voteCoverEl = document.getElementById("vote-secret-cover");
+const voteBallotEl = document.getElementById("vote-secret-ballot");
+const btnBallotConfirm = document.getElementById("btn-ballot-confirm");
+
+document.getElementById("btn-start-secret-vote").addEventListener("click", () => {
+  const r = state.round;
+  if (!r) return;
+  stopTimer();
+  r.secretVoterIndex = 0;
+  r.secretVotes = {};
+  r.secretBallotSelection.clear();
+  sfx.tap();
+  renderSecretVoteCover();
+  showScreen("voteSecret");
+});
+
+function renderSecretVoteCover() {
+  const r = state.round;
+  if (!r) return;
+
+  const idx = r.secretVoterIndex;
+  const total = r.players.length;
+  const voter = r.players[idx];
+
+  const dotsEl = document.getElementById("vote-secret-dots");
+  dotsEl.innerHTML = "";
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement("span");
+    dot.className = i < idx ? "dot done" : i === idx ? "dot active" : "dot";
+    dotsEl.appendChild(dot);
+  }
+  document.getElementById("vote-secret-progress").textContent = `Voto ${idx + 1} de ${total}`;
+  document.getElementById("vote-cover-name").textContent = voter.name;
+  document.getElementById("vote-secret-footer").textContent = "Os votos só serão revelados no final da rodada!";
+
+  // Garante capa visível e cédula escondida antes da próxima pessoa olhar
+  voteCoverEl.classList.remove("hidden");
+  voteBallotEl.classList.add("hidden");
+  r.secretBallotSelection.clear();
+}
+
+voteCoverEl.addEventListener("click", () => {
+  const r = state.round;
+  if (!r) return;
+  sfx.tap();
+  voteCoverEl.classList.add("hidden");
+  voteBallotEl.classList.remove("hidden");
+  renderSecretBallot();
+});
+
+function renderSecretBallot() {
+  const r = state.round;
+  if (!r) return;
+  const voterIdx = r.secretVoterIndex;
+  const totalImp = r.players.filter((p) => p.isImpostor).length;
+  const voter = r.players[voterIdx];
+
+  document.getElementById("ballot-voter-name").textContent = voter.name;
+  document.getElementById("ballot-instruction").textContent = totalImp === 1
+    ? "Escolha 1 suspeito (sem votar em si mesmo)"
+    : `Escolha até ${totalImp} suspeitos (sem votar em si mesmo)`;
+  document.getElementById("ballot-counter").textContent = `${r.secretBallotSelection.size}/${totalImp}`;
+
+  const grid = document.getElementById("ballot-grid");
+  grid.innerHTML = "";
+
+  r.players.forEach((p, idx) => {
+    if (idx === voterIdx) return; // não pode votar em si mesmo
+    const selected = r.secretBallotSelection.has(idx);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = selected ? "ballot-option selected" : "ballot-option";
+
+    const label = document.createElement("span");
+    label.className = "truncate";
+    label.textContent = p.name;
+
+    const check = document.createElement("span");
+    check.className = "ballot-check";
+    check.textContent = selected ? "✓" : "";
+
+    btn.appendChild(label);
+    btn.appendChild(check);
+
+    btn.addEventListener("click", () => {
+      sfx.tap();
+      if (r.secretBallotSelection.has(idx)) {
+        r.secretBallotSelection.delete(idx);
+      } else if (totalImp === 1) {
+        r.secretBallotSelection.clear();
+        r.secretBallotSelection.add(idx);
+      } else if (r.secretBallotSelection.size < totalImp) {
+        r.secretBallotSelection.add(idx);
+      }
+      renderSecretBallot();
+    });
+
+    grid.appendChild(btn);
+  });
+
+  const nextIdx = voterIdx + 1;
+  btnBallotConfirm.disabled = r.secretBallotSelection.size === 0;
+  btnBallotConfirm.textContent = nextIdx < r.players.length
+    ? `Confirmar voto e passar para ${r.players[nextIdx].name}`
+    : "Confirmar último voto e apurar";
+}
+
+function advanceSecretVoter(targets) {
+  const r = state.round;
+  if (!r) return;
+  r.secretVotes[r.secretVoterIndex] = targets;
+  r.secretBallotSelection.clear();
+  sfx.vote();
+
+  if (r.secretVoterIndex + 1 < r.players.length) {
+    r.secretVoterIndex += 1;
+    renderSecretVoteCover();
+  } else {
+    r.votesDone = Object.values(r.secretVotes).some((arr) => arr.length > 0);
+    finalizeVotingAndAdvance();
+  }
+}
+
+btnBallotConfirm.addEventListener("click", () => {
+  const r = state.round;
+  if (!r || r.secretBallotSelection.size === 0) return;
+  advanceSecretVoter(Array.from(r.secretBallotSelection));
+});
+
+document.getElementById("btn-ballot-abstain").addEventListener("click", () => {
+  advanceSecretVoter([]);
+});
+
+// =========================================================================
+// APURAÇÃO E PONTUAÇÃO (IDEMPOTENTE)
+// =========================================================================
+function finalizeVotingAndAdvance() {
+  const r = state.round;
+  if (!r) return;
+
+  computeTallyAndOutcome();
   applyBaseScores();
 
   if (state.allowBonusGuess) {
@@ -1028,10 +1234,162 @@ document.getElementById("btn-confirm-vote").addEventListener("click", () => {
   } else {
     showResultScreen();
   }
-});
+}
+
+function computeTallyAndOutcome() {
+  const r = state.round;
+  const n = r.players.length;
+  const impostorIndices = r.players.map((p, i) => (p.isImpostor ? i : -1)).filter((i) => i >= 0);
+
+  r.voteCounts = new Array(n).fill(0);
+  r.topVotedIndices = [];
+
+  if (!r.votesDone) {
+    r.outcome = "skipped";
+    return;
+  }
+
+  if (r.voteMode === "secret") {
+    for (let v = 0; v < n; v++) {
+      const targets = r.secretVotes[v] || [];
+      for (const t of targets) {
+        if (t >= 0 && t < n) r.voteCounts[t] += 1;
+      }
+    }
+    const maxVotes = Math.max(...r.voteCounts);
+    if (maxVotes === 0) {
+      r.outcome = "skipped";
+      return;
+    }
+    r.topVotedIndices = r.voteCounts
+      .map((c, i) => (c === maxVotes ? i : -1))
+      .filter((i) => i >= 0);
+
+    // Considera "eliminado(s)" quem recebeu o maior número de votos (incluindo empates no topo)
+    const caught = impostorIndices.filter((i) => r.topVotedIndices.includes(i));
+    if (caught.length === impostorIndices.length) r.outcome = "crew";
+    else if (caught.length > 0) r.outcome = "partial";
+    else r.outcome = "escaped";
+  } else {
+    const votes = Array.from(r.selectedVotes);
+    for (const idx of votes) r.voteCounts[idx] = 1;
+    r.topVotedIndices = votes;
+    const caught = votes.filter((i) => r.players[i].isImpostor).length;
+    if (caught === impostorIndices.length) r.outcome = "crew";
+    else if (caught > 0) r.outcome = "partial";
+    else r.outcome = "escaped";
+  }
+}
+
+function applyBaseScores() {
+  const r = state.round;
+  if (!r || r.baseScored) return;
+
+  // Placar de equipes
+  if (r.outcome === "crew") {
+    state.scores.crew += 1;
+  } else if (r.outcome === "partial" || r.outcome === "escaped") {
+    state.scores.impostors += 1;
+  }
+
+  // Pontuação individual
+  if (r.votesDone && r.voteMode === "secret") {
+    r.players.forEach((p, idx) => {
+      const st = ensureStat(p.name);
+      const bd = r.roundBreakdown[idx];
+
+      if (!p.isImpostor) {
+        // Tripulante: +1 pt por impostor que acertou
+        const targets = r.secretVotes[idx] || [];
+        const hits = targets.filter((t) => r.players[t] && r.players[t].isImpostor).length;
+        if (hits > 0) {
+          bd.votePts = hits;
+          bd.reasons.push(`acertou ${hits === 1 ? "o impostor" : `${hits} impostores`}`);
+          st.total += hits;
+          st.hits += hits;
+        } else if (targets.length > 0) {
+          bd.reasons.push("errou o voto");
+        }
+      } else {
+        // Impostor: +2 se 0 votos (escapou ileso), +1 se não foi o mais votado
+        const received = r.voteCounts[idx] || 0;
+        const caught = r.topVotedIndices.includes(idx);
+        if (received === 0) {
+          bd.impPts = 2;
+          bd.reasons.push("nenhum voto");
+          st.total += 2;
+          st.impWins += 1;
+        } else if (!caught) {
+          bd.impPts = 1;
+          bd.reasons.push("escapou da votação");
+          st.total += 1;
+          st.impWins += 1;
+        } else {
+          bd.reasons.push("mais votado");
+        }
+      }
+    });
+  } else if (r.votesDone && r.voteMode === "open") {
+    // Modo aberto (grupo)
+    if (r.outcome === "crew") {
+      r.players.forEach((p, idx) => {
+        if (!p.isImpostor) {
+          const st = ensureStat(p.name);
+          r.roundBreakdown[idx].votePts = 1;
+          r.roundBreakdown[idx].reasons.push("grupo acertou");
+          st.total += 1;
+          st.hits += 1;
+        }
+      });
+    } else if (r.outcome === "partial" || r.outcome === "escaped") {
+      r.players.forEach((p, idx) => {
+        if (p.isImpostor && !r.selectedVotes.has(idx)) {
+          const st = ensureStat(p.name);
+          r.roundBreakdown[idx].impPts = 2;
+          r.roundBreakdown[idx].reasons.push("não foi acusado");
+          st.total += 2;
+          st.impWins += 1;
+        }
+      });
+    }
+  }
+
+  r.baseScored = true;
+  savePersisted();
+}
+
+function setBonusScored(shouldAward) {
+  const r = state.round;
+  if (!r) return;
+  if (shouldAward && !r.bonusScored) {
+    state.scores.impostors += r.bonusValue;
+    r.players.forEach((p, idx) => {
+      if (p.isImpostor) {
+        const st = ensureStat(p.name);
+        st.total += r.bonusValue;
+        st.bonuses += 1;
+        r.roundBreakdown[idx].bonusPts = r.bonusValue;
+      }
+    });
+    r.bonusScored = true;
+    savePersisted();
+  } else if (!shouldAward && r.bonusScored) {
+    state.scores.impostors = Math.max(0, state.scores.impostors - r.bonusValue);
+    r.players.forEach((p, idx) => {
+      if (p.isImpostor) {
+        const st = ensureStat(p.name);
+        st.total = Math.max(0, st.total - r.bonusValue);
+        st.bonuses = Math.max(0, st.bonuses - 1);
+        r.roundBreakdown[idx].bonusPts = 0;
+      }
+    });
+    r.bonusScored = false;
+    savePersisted();
+  }
+}
 
 // =========================================================================
-// TELA 4: PALPITE BÔNUS DO IMPOSTOR
+// TELA 5: PALPITE BÔNUS DO IMPOSTOR
 // =========================================================================
 function openGuessScreen() {
   const r = state.round;
@@ -1040,7 +1398,7 @@ function openGuessScreen() {
   const impNames = r.players.filter((p) => p.isImpostor).map((p) => p.name);
   const plural = impNames.length > 1;
   const namesText = formatListPt(impNames);
-  const bonusLabel = r.bonusValue === 1 ? "+1 pt extra" : `+${r.bonusValue} pts extras`;
+  const bonusLabel = `+${formatPts(r.bonusValue)} ${r.bonusValue === 1 ? "extra" : "extras"}`;
 
   const banner = document.getElementById("guess-banner");
   const eyebrow = document.getElementById("guess-eyebrow");
@@ -1048,38 +1406,42 @@ function openGuessScreen() {
   const sub = document.getElementById("guess-subtitle");
 
   document.getElementById("guess-bonus-pill").textContent = `Valendo ${bonusLabel}`;
-  document.getElementById("btn-guess-correct-manual").textContent = `Acertou! (+${r.bonusValue} ${r.bonusValue === 1 ? "pt" : "pts"})`;
+  document.getElementById("btn-guess-correct-manual").textContent = `Acertou! (+${formatPts(r.bonusValue)})`;
 
   if (r.outcome === "crew") {
     banner.className = "panel panel-center tint-success";
     eyebrow.className = "eyebrow success";
     eyebrow.textContent = plural ? "Impostores descobertos!" : "Impostor descoberto!";
     title.textContent = plural ? `${namesText} eram impostores!` : `${namesText} era o impostor!`;
-    sub.textContent = `Vocês acertaram a votação, mas ${plural ? "eles ainda têm" : "ele ainda tem"} uma última chance de adivinhar a palavra!`;
+    sub.textContent = `Os votos pegaram ${plural ? "eles" : "ele"}, mas ainda há uma chance de adivinhar a palavra!`;
   } else if (r.outcome === "partial") {
     banner.className = "panel panel-center tint-warning";
     eyebrow.className = "eyebrow";
     eyebrow.style.color = "var(--warning)";
     eyebrow.textContent = "Acerto parcial na votação";
     title.textContent = `${namesText} eram impostores!`;
-    sub.textContent = "Os impostores já marcaram ponto e agora podem tentar o bônus adivinhando a palavra!";
+    sub.textContent = "Antes de ver a apuração completa, podem tentar o bônus da palavra!";
   } else if (r.outcome === "escaped") {
     banner.className = "panel panel-center tint-error";
     eyebrow.className = "eyebrow error";
     eyebrow.textContent = plural ? "Os impostores escaparam!" : "O impostor escapou!";
-    title.textContent = plural ? `${namesText} venceram!` : `${namesText} enganou o grupo!`;
-    sub.textContent = "Antes de revelar a palavra, quer tentar o bônus extra para somar ainda mais pontos?";
+    title.textContent = plural ? `${namesText} escaparam!` : `${namesText} escapou!`;
+    sub.textContent = "Antes de revelar a palavra, quer tentar o bônus para somar ainda mais pontos?";
   } else {
     banner.className = "panel panel-center tint-primary";
     eyebrow.className = "eyebrow primary";
     eyebrow.textContent = "Votação pulada";
     title.textContent = plural ? `${namesText} eram impostores!` : `${namesText} era o impostor!`;
-    sub.textContent = "Antes de revelar a palavra secreta, tente adivinhar qual era para garantir pontos extras!";
+    sub.textContent = "Antes de revelar a palavra secreta, tente adivinhar para garantir pontos extras!";
   }
 
-  document.getElementById("guess-hint-line").textContent = state.showCategoryHint
-    ? `Categoria: ${r.categoryLabel} · Acentos não fazem diferença.`
-    : "Sem dica de categoria · Acentos não fazem diferença.";
+  if (r.hintMode === "word") {
+    document.getElementById("guess-hint-line").textContent = `Sua dica: "${r.hint}"`;
+  } else if (r.hintMode === "category") {
+    document.getElementById("guess-hint-line").textContent = `Categoria: ${r.categoryLabel} · Acentos não fazem diferença.`;
+  } else {
+    document.getElementById("guess-hint-line").textContent = "Sem dica · Acentos e maiúsculas não fazem diferença.";
+  }
 
   const input = document.getElementById("guess-word-input");
   input.value = "";
@@ -1132,51 +1494,16 @@ document.getElementById("btn-guess-skip").addEventListener("click", () => {
 });
 
 // =========================================================================
-// PONTUAÇÃO IDEMPOTENTE
+// TELA 6: RESULTADO, APURAÇÃO E QUADRO DE PONTUAÇÃO
 // =========================================================================
-function applyBaseScores() {
-  const r = state.round;
-  if (!r || r.baseScored) return;
+let showVoteDetails = false;
 
-  if (r.outcome === "crew") {
-    state.scores.crew += 1;
-    r.players.filter((p) => !p.isImpostor).forEach((p) => addPlayerPoints(p.name, 1));
-  } else if (r.outcome === "partial" || r.outcome === "escaped") {
-    state.scores.impostors += 1;
-    r.players.filter((p) => p.isImpostor).forEach((p) => addPlayerPoints(p.name, 1));
-  }
-
-  r.baseScored = true;
-  savePersisted();
-}
-
-function setBonusScored(shouldAward) {
-  const r = state.round;
-  if (!r) return;
-  if (shouldAward && !r.bonusScored) {
-    state.scores.impostors += r.bonusValue;
-    r.players.filter((p) => p.isImpostor).forEach((p) => addPlayerPoints(p.name, r.bonusValue));
-    r.bonusScored = true;
-    savePersisted();
-  } else if (!shouldAward && r.bonusScored) {
-    state.scores.impostors = Math.max(0, state.scores.impostors - r.bonusValue);
-    r.players.filter((p) => p.isImpostor).forEach((p) => addPlayerPoints(p.name, -r.bonusValue));
-    r.bonusScored = false;
-    savePersisted();
-  }
-}
-
-// =========================================================================
-// TELA 5: RESULTADO E RANKING
-// =========================================================================
 function showResultScreen(playResultSfx = false) {
   const r = state.round;
   if (!r) return;
   stopTimer();
 
   const impostorCount = r.players.filter((p) => p.isImpostor).length;
-  const caughtCount = Array.from(r.selectedVotes).filter((i) => r.players[i].isImpostor).length;
-
   const banner = document.getElementById("result-banner");
   const iconWrap = document.getElementById("result-icon-wrap");
   const titleEl = document.getElementById("result-title");
@@ -1186,69 +1513,75 @@ function showResultScreen(playResultSfx = false) {
     banner.className = "panel panel-center tint-warning";
     iconWrap.innerHTML = `<svg class="text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     titleEl.textContent = "Virada do Impostor!";
-    subtitleEl.textContent = "Vocês descobriram quem era, mas o impostor acertou a palavra secreta e levou o bônus!";
+    subtitleEl.textContent = "Os tripulantes acertaram na votação, mas o impostor adivinhou a palavra e levou o bônus!";
     if (playResultSfx) sfx.bonus();
   } else if (r.bonusScored) {
     banner.className = "panel panel-center tint-error";
     iconWrap.innerHTML = `<svg class="text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     titleEl.textContent = "Impostor acertou tudo!";
-    subtitleEl.textContent = "Além do resultado da rodada, o impostor descobriu a palavra e garantiu os pontos extras!";
+    subtitleEl.textContent = "O impostor escapou e ainda descobriu a palavra secreta!";
     if (playResultSfx) sfx.bonus();
   } else if (r.outcome === "skipped") {
     banner.className = "panel panel-center tint-primary";
     iconWrap.innerHTML = `<svg class="text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>`;
     titleEl.textContent = impostorCount === 1 ? "Impostor revelado!" : "Impostores revelados!";
-    subtitleEl.textContent = r.guessAttempted
-      ? "A votação foi pulada e o impostor não acertou a palavra."
-      : "A votação foi pulada nesta rodada.";
+    subtitleEl.textContent = r.guessAttempted ? "Sem votação nesta rodada; o impostor errou o palpite." : "Sem votação nesta rodada.";
     sfx.flipCrew();
   } else if (r.outcome === "crew") {
     banner.className = "panel panel-center tint-success";
     iconWrap.innerHTML = `<svg class="text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
     titleEl.textContent = impostorCount === 1 ? "Impostor descoberto!" : "Todos descobertos!";
     subtitleEl.textContent = r.guessAttempted
-      ? "Vitória completa dos tripulantes! O impostor também errou o palpite."
-      : "Vitória dos tripulantes! Vocês acertaram em cheio.";
+      ? "Vitória dos tripulantes! O impostor também errou o palpite."
+      : "Vitória dos tripulantes na votação!";
     sfx.win();
   } else if (r.outcome === "partial") {
     banner.className = "panel panel-center tint-warning";
     iconWrap.innerHTML = `<svg class="text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
     titleEl.textContent = "Acerto parcial!";
-    subtitleEl.textContent = `Vocês descobriram ${caughtCount} de ${impostorCount} impostores. Ponto para os impostores!`;
+    subtitleEl.textContent = "Pelo menos um impostor conseguiu escapar da votação!";
     sfx.lose();
   } else {
     banner.className = "panel panel-center tint-error";
     iconWrap.innerHTML = `<svg class="text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
     titleEl.textContent = impostorCount === 1 ? "O impostor escapou!" : "Os impostores escaparam!";
-    subtitleEl.textContent = "Vitória dos impostores! Eles conseguiram enganar o grupo.";
+    subtitleEl.textContent = "O impostor conseguiu enganar o grupo e levou a rodada!";
     sfx.lose();
   }
 
-  // Detalhamento dos pontos da rodada
+  // Pills resumo
   const breakdownEl = document.getElementById("points-breakdown");
   breakdownEl.innerHTML = "";
   if (r.outcome === "crew") {
     const p = document.createElement("span");
     p.className = "pt-pill success";
-    p.textContent = "Tripulantes +1 pt";
+    p.textContent = "Tripulantes +1 rodada";
     breakdownEl.appendChild(p);
   } else if (r.outcome === "partial" || r.outcome === "escaped") {
     const p = document.createElement("span");
     p.className = "pt-pill error";
-    p.textContent = "Impostores +1 pt";
+    p.textContent = "Impostores +1 rodada";
     breakdownEl.appendChild(p);
   }
   if (r.bonusScored) {
     const b = document.createElement("span");
     b.className = "pt-pill warning";
-    b.textContent = `Bônus palpite +${r.bonusValue} ${r.bonusValue === 1 ? "pt" : "pts"}`;
+    b.textContent = `Bônus palavra +${formatPts(r.bonusValue)}`;
     breakdownEl.appendChild(b);
   }
 
+  // Palavra + Dica que o impostor recebeu
   document.getElementById("result-word").textContent = r.word;
   document.getElementById("result-category").textContent = `Categoria: ${r.categoryLabel}`;
+  const recallEl = document.getElementById("result-hint-recall");
+  if (r.hintMode === "word") {
+    recallEl.classList.remove("hidden");
+    recallEl.textContent = `Dica do impostor: "${r.hint}"`;
+  } else {
+    recallEl.classList.add("hidden");
+  }
 
-  // Revisão do palpite (com opção de validar erro de digitação)
+  // Revisão do palpite
   const reviewBox = document.getElementById("guess-review-box");
   const reviewText = document.getElementById("guess-review-text");
   const overrideBtn = document.getElementById("btn-override-bonus");
@@ -1256,27 +1589,173 @@ function showResultScreen(playResultSfx = false) {
     reviewBox.classList.remove("hidden");
     if (r.bonusScored) {
       reviewText.textContent = r.guessText === "(Confirmado em voz alta)"
-        ? `Palpite certo em voz alta (+${r.bonusValue} ${r.bonusValue === 1 ? "pt" : "pts"})`
-        : `Palpite: "${r.guessText}" — Acertou! (+${r.bonusValue} ${r.bonusValue === 1 ? "pt" : "pts"})`;
+        ? `Palpite certo em voz alta (+${formatPts(r.bonusValue)})`
+        : `Palpite: "${r.guessText}" — Acertou! (+${formatPts(r.bonusValue)})`;
       overrideBtn.textContent = "Desfazer bônus";
     } else {
       reviewText.textContent = `Palpite do impostor: "${r.guessText}" — Não bateu exato`;
-      overrideBtn.textContent = `Valeu! Considerar acerto (+${r.bonusValue} ${r.bonusValue === 1 ? "pt" : "pts"})`;
+      overrideBtn.textContent = `Valeu! Considerar acerto (+${formatPts(r.bonusValue)})`;
     }
   } else {
     reviewBox.classList.add("hidden");
   }
 
-  // Lista de jogadores
-  const listEl = document.getElementById("result-players-list");
+  renderTallySection();
+  renderResultPlayers();
+  renderScores();
+  showScreen("result");
+}
+
+function renderTallySection() {
+  const r = state.round;
+  const section = document.getElementById("tally-section");
+  if (!r || !r.votesDone || r.voteMode !== "secret") {
+    section.classList.add("hidden");
+    return;
+  }
+
+  section.classList.remove("hidden");
+  const maxVotes = Math.max(1, ...r.voteCounts);
+  const totalBallots = Object.values(r.secretVotes).reduce((sum, arr) => sum + arr.length, 0);
+  document.getElementById("tally-summary-sub").textContent =
+    `${totalBallots} ${totalBallots === 1 ? "voto registrado" : "votos registrados"}`;
+
+  const listEl = document.getElementById("tally-list");
   listEl.innerHTML = "";
   const ordered = r.players
-    .map((p, idx) => ({ ...p, voted: r.selectedVotes.has(idx) }))
-    .sort((a, b) => Number(b.isImpostor) - Number(a.isImpostor));
+    .map((p, idx) => ({ ...p, idx, votes: r.voteCounts[idx] || 0, isTop: r.topVotedIndices.includes(idx) }))
+    .sort((a, b) => b.votes - a.votes || Number(b.isImpostor) - Number(a.isImpostor));
 
   ordered.forEach((p) => {
     const item = document.createElement("div");
-    item.className = p.isImpostor ? "result-item impostor" : "result-item";
+    let cls = "tally-item";
+    if (p.isImpostor) cls += " impostor";
+    if (p.isTop) cls += " top-voted";
+    item.className = cls;
+
+    const topRow = document.createElement("div");
+    topRow.className = "row-between";
+
+    const left = document.createElement("div");
+    left.className = "inline-flex-row";
+
+    const nm = document.createElement("span");
+    nm.className = "truncate";
+    nm.style.fontWeight = "700";
+    nm.textContent = p.name;
+    left.appendChild(nm);
+
+    if (p.isImpostor) {
+      const impTag = document.createElement("span");
+      impTag.className = "result-role-tag error";
+      impTag.textContent = "Impostor";
+      left.appendChild(impTag);
+    }
+    if (p.isTop && p.votes > 0) {
+      const topTag = document.createElement("span");
+      topTag.className = "tag-muted";
+      topTag.textContent = "Mais votado";
+      left.appendChild(topTag);
+    } else if (p.isImpostor && p.votes === 0) {
+      const safeTag = document.createElement("span");
+      safeTag.className = "tag-muted";
+      safeTag.textContent = "Ileso!";
+      left.appendChild(safeTag);
+    }
+
+    const cnt = document.createElement("span");
+    cnt.className = "tabular-nums";
+    cnt.style.fontWeight = "800";
+    cnt.style.fontSize = "13px";
+    cnt.textContent = `${p.votes} ${p.votes === 1 ? "voto" : "votos"}`;
+
+    topRow.appendChild(left);
+    topRow.appendChild(cnt);
+
+    const track = document.createElement("div");
+    track.className = "tally-bar-track";
+    const fill = document.createElement("div");
+    fill.className = p.isImpostor ? "tally-bar-fill impostor" : p.votes === 0 ? "tally-bar-fill safe" : "tally-bar-fill";
+    fill.style.width = `${p.votes === 0 ? 0 : Math.max(8, Math.round((p.votes / maxVotes) * 100))}%`;
+    track.appendChild(fill);
+
+    item.appendChild(topRow);
+    item.appendChild(track);
+    listEl.appendChild(item);
+  });
+
+  // Quem votou em quem
+  const detailBox = document.getElementById("votes-detail-box");
+  const toggleBtn = document.getElementById("btn-toggle-vote-details");
+  detailBox.innerHTML = "";
+  r.players.forEach((voter, vIdx) => {
+    const targets = r.secretVotes[vIdx] || [];
+    const row = document.createElement("div");
+    row.className = "vote-pair-row";
+
+    const vSpan = document.createElement("span");
+    vSpan.style.fontWeight = "700";
+    vSpan.textContent = voter.name + (voter.isImpostor ? " (Imp.)" : "");
+
+    const arrow = document.createElement("span");
+    arrow.className = "vote-pair-arrow";
+    arrow.textContent = "→";
+
+    const tSpan = document.createElement("span");
+    tSpan.style.textAlign = "right";
+    if (targets.length === 0) {
+      tSpan.className = "text-muted";
+      tSpan.textContent = "Pulou o voto";
+    } else {
+      const names = targets.map((t) => {
+        const tp = r.players[t];
+        return tp ? `${tp.name}${tp.isImpostor ? " ✓" : ""}` : "?";
+      });
+      tSpan.textContent = names.join(", ");
+      const hitAny = !voter.isImpostor && targets.some((t) => r.players[t] && r.players[t].isImpostor);
+      if (hitAny) {
+        tSpan.className = "text-success";
+        tSpan.style.fontWeight = "700";
+      }
+    }
+
+    row.appendChild(vSpan);
+    row.appendChild(arrow);
+    row.appendChild(tSpan);
+    detailBox.appendChild(row);
+  });
+
+  showVoteDetails = false;
+  detailBox.classList.add("hidden");
+  toggleBtn.textContent = "Ver quem votou";
+}
+
+document.getElementById("btn-toggle-vote-details").addEventListener("click", () => {
+  sfx.tap();
+  showVoteDetails = !showVoteDetails;
+  document.getElementById("votes-detail-box").classList.toggle("hidden", !showVoteDetails);
+  document.getElementById("btn-toggle-vote-details").textContent = showVoteDetails ? "Esconder votos" : "Ver quem votou";
+});
+
+function renderResultPlayers() {
+  const r = state.round;
+  const listEl = document.getElementById("result-players-list");
+  listEl.innerHTML = "";
+
+  const enriched = r.players.map((p, idx) => {
+    const bd = r.roundBreakdown[idx];
+    const total = bd.votePts + bd.impPts + bd.bonusPts;
+    const reasons = bd.reasons.slice();
+    if (bd.bonusPts > 0) reasons.push(`palavra +${bd.bonusPts}`);
+    return { ...p, idx, total, bd, reasons };
+  }).sort((a, b) => Number(b.isImpostor) - Number(a.isImpostor) || b.total - a.total);
+
+  enriched.forEach((p) => {
+    const item = document.createElement("div");
+    item.className = p.isImpostor ? "result-item-stack impostor" : "result-item-stack";
+
+    const top = document.createElement("div");
+    top.className = "row-between";
 
     const left = document.createElement("div");
     left.className = "inline-flex-row";
@@ -1287,70 +1766,44 @@ function showResultScreen(playResultSfx = false) {
     nameSpan.textContent = p.name;
     left.appendChild(nameSpan);
 
-    if (p.voted) {
-      const voteTag = document.createElement("span");
-      voteTag.className = "tag-muted";
-      voteTag.textContent = "Acusado";
-      left.appendChild(voteTag);
+    const roleTag = document.createElement("span");
+    roleTag.className = p.isImpostor ? "result-role-tag error" : "result-role-tag success";
+    roleTag.textContent = p.isImpostor ? "Impostor" : "Tripulante";
+    left.appendChild(roleTag);
+
+    const ptsBadge = document.createElement("span");
+    ptsBadge.className = p.total === 0
+      ? "round-pts-badge tabular-nums"
+      : p.bd.bonusPts > 0
+      ? "round-pts-badge bonus tabular-nums"
+      : p.isImpostor
+      ? "round-pts-badge imp tabular-nums"
+      : "round-pts-badge gain tabular-nums";
+    ptsBadge.textContent = p.total > 0 ? `+${formatPts(p.total)}` : "0 pt";
+
+    top.appendChild(left);
+    top.appendChild(ptsBadge);
+    item.appendChild(top);
+
+    if (p.reasons.length > 0) {
+      const sub = document.createElement("span");
+      sub.className = "rank-meta";
+      sub.textContent = p.reasons.join(" · ");
+      item.appendChild(sub);
     }
 
-    const roleSpan = document.createElement("span");
-    roleSpan.className = p.isImpostor ? "result-role-tag error" : "result-role-tag success";
-    roleSpan.textContent = p.isImpostor ? "Impostor" : "Sabia a palavra";
-
-    item.appendChild(left);
-    item.appendChild(roleSpan);
     listEl.appendChild(item);
   });
-
-  renderScores();
-  showScreen("result");
 }
 
 function renderScores() {
   document.getElementById("score-crew").textContent = String(state.scores.crew);
   document.getElementById("score-impostors").textContent = String(state.scores.impostors);
 
-  const entries = Object.entries(state.playerScores)
-    .filter(([, pts]) => pts > 0)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
-
   const wrap = document.getElementById("ranking-wrapper");
   const list = document.getElementById("ranking-list");
-  if (entries.length === 0) {
-    wrap.classList.add("hidden");
-    return;
-  }
-
-  wrap.classList.remove("hidden");
-  list.innerHTML = "";
-  entries.forEach(([name, pts], idx) => {
-    const row = document.createElement("div");
-    row.className = "rank-row";
-
-    const left = document.createElement("div");
-    left.className = "inline-flex-row";
-
-    const pos = document.createElement("span");
-    pos.className = idx === 0 ? "rank-pos gold tabular-nums" : "rank-pos tabular-nums";
-    pos.textContent = String(idx + 1);
-
-    const nm = document.createElement("span");
-    nm.className = "truncate";
-    nm.style.fontWeight = "600";
-    nm.textContent = name;
-
-    left.appendChild(pos);
-    left.appendChild(nm);
-
-    const val = document.createElement("span");
-    val.className = "rank-pts tabular-nums";
-    val.textContent = `${pts} ${pts === 1 ? "pt" : "pts"}`;
-
-    row.appendChild(left);
-    row.appendChild(val);
-    list.appendChild(row);
-  });
+  const count = buildRankingRows(list);
+  wrap.classList.toggle("hidden", count === 0);
 }
 
 document.getElementById("btn-override-bonus").addEventListener("click", () => {
@@ -1369,13 +1822,31 @@ document.getElementById("btn-back-setup").addEventListener("click", () => {
   showScreen("setup");
 });
 
-document.getElementById("btn-reset-score").addEventListener("click", () => {
+function handleResetScoreClick(btn) {
+  if (btn.dataset.confirm === "1") {
+    clearTimeout(resetConfirmTimer);
+    btn.dataset.confirm = "";
+    btn.textContent = "Zerar";
+    sfx.tap();
+    state.scores = { crew: 0, impostors: 0 };
+    state.playerStats = {};
+    savePersisted();
+    renderScores();
+    renderSetupScorePreview();
+    return;
+  }
   sfx.tap();
-  state.scores = { crew: 0, impostors: 0 };
-  state.playerScores = {};
-  savePersisted();
-  renderScores();
-});
+  btn.dataset.confirm = "1";
+  btn.textContent = "Confirmar?";
+  clearTimeout(resetConfirmTimer);
+  resetConfirmTimer = setTimeout(() => {
+    btn.dataset.confirm = "";
+    btn.textContent = "Zerar";
+  }, 3000);
+}
+
+document.getElementById("btn-reset-score").addEventListener("click", (e) => handleResetScoreClick(e.currentTarget));
+document.getElementById("btn-setup-reset-score").addEventListener("click", (e) => handleResetScoreClick(e.currentTarget));
 
 // =========================================================================
 // CONTROLES GLOBAIS & MODAIS
@@ -1505,12 +1976,11 @@ applyTheme();
 renderSoundIcon();
 document.getElementById("custom-category-name").value = state.customCategoryName;
 document.getElementById("custom-words-input").value = state.customWordsRaw;
-if (parseCustomWords().length > 0) {
+if (parseCustomEntries().length > 0) {
   document.getElementById("custom-words-panel").classList.remove("hidden");
 }
 renderSetupControls();
 
-// Mostrar dica de instalação no Safari iOS quando não estiver instalado
 if (!isStandaloneMode() && isIosDevice() && !state.installDismissed) {
   document.getElementById("install-banner-sub").textContent = "Toque em Instalar para adicionar à Tela de Início";
   installBanner.classList.remove("hidden");

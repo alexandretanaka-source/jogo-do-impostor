@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Jogo do Impostor para passar o celular: todos sabem a palavra secreta, menos o impostor. Funciona offline e pode ser instalado no celular." />
+  <meta name="description" content="Jogo do Impostor para passar o celular: votação secreta individual, dicas próximas da palavra, palpite bônus e quadro de pontuação. Funciona offline." />
   <meta name="theme-color" id="meta-theme-color" content="#0e1015" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -59,7 +59,7 @@
           </svg>
         </button>
 
-        <button id="btn-rules" type="button" class="icon-btn" title="Como jogar" aria-label="Como jogar">
+        <button id="btn-rules" type="button" class="icon-btn" title="Regras e pontuação" aria-label="Regras e pontuação">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -129,14 +129,30 @@
         </div>
 
         <div class="divider">
-          <label class="toggle-row">
-            <div>
-              <span class="toggle-label-title">Dica para o impostor</span>
-              <span class="toggle-label-sub">Mostra apenas a categoria da palavra</span>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="row-between row-wrap">
+              <div>
+                <span class="toggle-label-title">Dica para o impostor</span>
+                <span id="hint-mode-desc" class="toggle-label-sub">Dica próxima da palavra secreta</span>
+              </div>
+              <div class="pill-group-wrap">
+                <button type="button" data-hint="word" class="seg-pill hint-pill">Da palavra</button>
+                <button type="button" data-hint="category" class="seg-pill hint-pill">Categoria</button>
+                <button type="button" data-hint="none" class="seg-pill hint-pill">Sem dica</button>
+              </div>
             </div>
-            <input id="toggle-hint" type="checkbox" class="sr-only" checked />
-            <span class="toggle-track"></span>
-          </label>
+          </div>
+
+          <div class="row-between row-wrap">
+            <div>
+              <span class="toggle-label-title">Votação</span>
+              <span id="vote-mode-desc" class="toggle-label-sub">Cada pessoa vota sem ninguém ver</span>
+            </div>
+            <div class="pill-group">
+              <button type="button" data-vote="secret" class="seg-pill vote-mode-pill">Secreta</button>
+              <button type="button" data-vote="open" class="seg-pill vote-mode-pill">Aberta</button>
+            </div>
+          </div>
 
           <label id="row-impostors-know" class="toggle-row hidden">
             <div>
@@ -196,9 +212,18 @@
           </button>
           <div id="custom-words-panel" class="hidden" style="display:flex;flex-direction:column;gap:8px">
             <input id="custom-category-name" type="text" class="text-input" placeholder="Nome da categoria (ex.: Nossa Turma)" style="font-size:13px" />
-            <textarea id="custom-words-input" class="text-area" placeholder="Separe as palavras por vírgula. Ex.: Churrasco do João, Prova de Cálculo, Cachorro do Pedro"></textarea>
+            <textarea id="custom-words-input" class="text-area" placeholder="Opcional: adicione dica após |. Ex.: Churrasco | carne na brasa no domingo, Melancia | fruta vermelha por dentro"></textarea>
           </div>
         </div>
+      </section>
+
+      <!-- Quadro de pontuação compacto se já houver pontos -->
+      <section id="setup-score-preview" class="panel hidden">
+        <div class="row-between">
+          <h2 class="section-title">Quadro de pontuação atual</h2>
+          <button id="btn-setup-reset-score" type="button" class="link-btn danger" style="color:var(--muted)">Zerar</button>
+        </div>
+        <div id="setup-ranking-list" class="ranking-list"></div>
       </section>
 
       <p id="setup-error" class="error-msg hidden"></p>
@@ -240,9 +265,15 @@
 
           <div id="role-card-back" class="card-face card-back">
             <span id="role-badge" class="role-badge"></span>
-            <div id="role-icon-wrap" class="card-icon-box" style="width:56px;height:56px;margin-bottom:10px;background:var(--card)"></div>
+            <div id="role-icon-wrap" class="card-icon-box" style="width:52px;height:52px;margin-bottom:8px;background:var(--card)"></div>
             <p id="role-category-label" class="section-sub" style="margin:0"></p>
             <h3 id="role-main-text" class="role-word"></h3>
+
+            <div id="role-hint-box" class="hint-box hidden">
+              <span id="role-hint-box-label" class="hint-box-label">Dica do que falar</span>
+              <p id="role-hint-box-text" class="hint-box-text"></p>
+            </div>
+
             <p id="role-sub-text" class="role-note"></p>
             <div id="role-partners-box" class="partners-box hidden">
               <span id="role-partners-label">Parceiro de equipe</span>
@@ -261,11 +292,11 @@
     </main>
 
     <!-- ================================================================= -->
-    <!-- TELA 3: DISCUSSÃO E VOTAÇÃO                                       -->
+    <!-- TELA 3: DISCUSSÃO                                                 -->
     <!-- ================================================================= -->
     <main id="screen-play" class="screen">
       <section class="panel panel-center tint-primary">
-        <span class="eyebrow primary" style="margin:0">Todos já viram a palavra</span>
+        <span class="eyebrow primary" style="margin:0">Todos já viram a carta</span>
         <div>
           <p class="section-sub" style="margin:0">Quem começa falando</p>
           <h2 id="starter-name" class="hero-name" style="font-size:26px;margin:2px 0 0">Lucas</h2>
@@ -286,7 +317,26 @@
         </div>
       </section>
 
-      <section class="panel">
+      <!-- Modo Secreto: iniciar votação passando o celular -->
+      <section id="play-secret-panel" class="panel">
+        <div>
+          <h3 class="section-title">Votação secreta</h3>
+          <p class="section-sub">Depois que todos derem suas pistas, passem o celular para cada jogador votar em segredo.</p>
+        </div>
+        <div class="rules-box">
+          <span><strong>Tripulante:</strong> +1 pt por impostor que acertar.</span>
+          <span><strong>Impostor:</strong> +2 pts se não receber nenhum voto · +1 pt se escapar da eliminação.</span>
+        </div>
+        <button id="btn-start-secret-vote" type="button" class="btn-primary">
+          Iniciar votação secreta
+        </button>
+        <button id="btn-skip-all-vote" type="button" class="link-btn" style="align-self:center;color:var(--muted)">
+          Pular votação e revelar
+        </button>
+      </section>
+
+      <!-- Modo Aberto: votação rápida do grupo -->
+      <section id="play-open-panel" class="panel hidden">
         <div class="row-between">
           <div>
             <h3 class="section-title">Quem vocês acham que é?</h3>
@@ -294,18 +344,62 @@
           </div>
           <span id="vote-counter" class="meta-pill tabular-nums">0/1</span>
         </div>
-
         <div id="vote-grid" class="vote-grid"></div>
+        <button id="btn-confirm-vote" type="button" class="btn-primary">Confirmar acusação</button>
       </section>
 
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <button id="btn-confirm-vote" type="button" class="btn-primary">Revelar Impostor</button>
-        <p class="footer-tip">Dica: cada jogador fala uma pista curta sem entregar a palavra.</p>
-      </div>
+      <p class="footer-tip">Dica: cada jogador fala uma pista curta sem entregar a palavra.</p>
     </main>
 
     <!-- ================================================================= -->
-    <!-- TELA 4: CHANCE EXTRA DO IMPOSTOR (PALPITE DA PALAVRA)             -->
+    <!-- TELA 4: VOTAÇÃO SECRETA (PASSAR O CELULAR)                        -->
+    <!-- ================================================================= -->
+    <main id="screen-vote-secret" class="screen reveal-screen-inner">
+      <div style="text-align:center;display:flex;flex-direction:column;gap:8px">
+        <div id="vote-secret-dots" class="progress-dots"></div>
+        <p id="vote-secret-progress" class="section-sub tabular-nums">Voto 1 de 5</p>
+      </div>
+
+      <!-- Capa anti-espiada -->
+      <button id="vote-secret-cover" type="button" class="vote-cover-card">
+        <span class="eyebrow">Voto secreto · Passe para</span>
+        <h2 id="vote-cover-name" class="hero-name">Ana</h2>
+        <div class="card-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <span class="pill-cta">Toque para votar em segredo</span>
+        <span class="section-sub" style="margin-top:12px">Ninguém verá em quem você votou</span>
+      </button>
+
+      <!-- Cédula secreta -->
+      <div id="vote-secret-ballot" class="secret-ballot-card hidden">
+        <div class="row-between" style="align-items:flex-start">
+          <div>
+            <span class="eyebrow primary" style="margin:0 0 2px">Voto de <span id="ballot-voter-name">Ana</span></span>
+            <h2 class="section-title" style="font-size:17px">Quem é o impostor?</h2>
+            <p id="ballot-instruction" class="section-sub">Escolha 1 suspeito (você não pode votar em si mesmo)</p>
+          </div>
+          <span id="ballot-counter" class="meta-pill tabular-nums">0/1</span>
+        </div>
+
+        <div id="ballot-grid" class="vote-grid"></div>
+
+        <button id="btn-ballot-confirm" type="button" class="btn-primary" disabled>
+          Confirmar voto e passar adiante
+        </button>
+        <button id="btn-ballot-abstain" type="button" class="link-btn" style="align-self:center;color:var(--muted)">
+          Não sei / Pular meu voto
+        </button>
+      </div>
+
+      <p id="vote-secret-footer" class="footer-tip">Os votos só serão revelados no final da rodada!</p>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- TELA 5: CHANCE EXTRA DO IMPOSTOR (PALPITE DA PALAVRA)             -->
     <!-- ================================================================= -->
     <main id="screen-guess" class="screen">
       <section id="guess-banner" class="panel panel-center tint-error">
@@ -346,40 +440,55 @@
         </div>
       </section>
 
-      <p class="footer-tip">Não mostre a palavra antes do impostor dar o palpite!</p>
+      <p class="footer-tip">Não mostre a palavra nem a apuração completa antes do palpite!</p>
     </main>
 
     <!-- ================================================================= -->
-    <!-- TELA 5: RESULTADO DA RODADA                                       -->
+    <!-- TELA 6: RESULTADO, APURAÇÃO E QUADRO DE PONTUAÇÃO                 -->
     <!-- ================================================================= -->
     <main id="screen-result" class="screen">
       <section id="result-banner" class="panel panel-center">
         <div id="result-icon-wrap" class="result-icon-wrap"></div>
         <h2 id="result-title" class="result-title">Impostor descoberto!</h2>
-        <p id="result-subtitle" class="section-sub" style="max-width:310px"></p>
+        <p id="result-subtitle" class="section-sub" style="max-w:320px"></p>
         <div id="points-breakdown" class="points-breakdown"></div>
       </section>
 
       <section class="panel panel-center">
         <span class="eyebrow" style="margin:0">A palavra era</span>
-        <p id="result-word" class="secret-word">Abacaxi</p>
+        <p id="result-word" class="secret-word">Melancia</p>
         <p id="result-category" class="section-sub" style="margin:0">Categoria: Comidas e Bebidas</p>
+        <p id="result-hint-recall" class="hint-recall-line hidden"></p>
 
-        <!-- Revisão do palpite do impostor -->
         <div id="guess-review-box" class="guess-review hidden">
           <p id="guess-review-text" class="section-sub" style="margin:0;color:var(--fg);font-weight:600"></p>
           <button id="btn-override-bonus" type="button" class="btn-outline btn-sm"></button>
         </div>
       </section>
 
+      <!-- Apuração dos votos -->
+      <section id="tally-section" class="panel hidden">
+        <div class="row-between">
+          <div>
+            <h3 class="section-title">Apuração dos votos</h3>
+            <p id="tally-summary-sub" class="section-sub">Veja quem recebeu mais votos</p>
+          </div>
+          <button id="btn-toggle-vote-details" type="button" class="link-btn">Ver quem votou</button>
+        </div>
+        <div id="tally-list" class="tally-list"></div>
+        <div id="votes-detail-box" class="votes-detail-box hidden"></div>
+      </section>
+
+      <!-- Papéis e pontos da rodada -->
       <section class="panel">
-        <h3 class="section-title">Quem era o quê</h3>
+        <h3 class="section-title">Pontos desta rodada</h3>
         <div id="result-players-list" class="player-list"></div>
       </section>
 
+      <!-- Quadro de pontuação geral -->
       <section class="panel">
         <div class="row-between">
-          <h3 class="section-title">Placar da sessão</h3>
+          <h3 class="section-title">Quadro de pontuação</h3>
           <button id="btn-reset-score" type="button" class="link-btn danger" style="color:var(--muted)">Zerar</button>
         </div>
         <div class="score-grid">
@@ -396,7 +505,7 @@
         <div id="ranking-wrapper" class="divider hidden">
           <div class="row-between">
             <span class="section-title" style="font-size:13px">Ranking individual</span>
-            <span class="section-sub" style="margin:0">Pontos acumulados</span>
+            <span class="section-sub" style="margin:0">Total acumulado</span>
           </div>
           <div id="ranking-list" class="ranking-list"></div>
         </div>
@@ -409,25 +518,32 @@
     </main>
   </div>
 
-  <!-- Modal: Como Jogar -->
+  <!-- Modal: Como Jogar & Regras de Pontuação -->
   <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
     <div class="modal-card">
       <div class="row-between">
-        <h2 id="rules-title" class="section-title" style="font-size:16px">Como jogar</h2>
+        <h2 id="rules-title" class="section-title" style="font-size:16px">Como jogar e pontuação</h2>
         <button id="btn-close-rules" type="button" class="icon-btn" style="width:32px;height:32px" aria-label="Fechar">✕</button>
       </div>
       <ol class="modal-list">
-        <li><strong>Configure o grupo:</strong> adicione o nome de cada jogador e escolha quantos impostores existirão.</li>
-        <li><strong>Passe o celular:</strong> cada pessoa vê sua carta em segredo e passa para o próximo.</li>
-        <li><strong>A palavra secreta:</strong> todos veem a mesma palavra — menos o impostor, que precisa fingir que sabe.</li>
-        <li><strong>Dê pistas e votem:</strong> cada jogador fala uma pista curta relacionada ao tema; depois votem em quem acham que está blefando.</li>
-        <li><strong>Chance extra:</strong> antes de revelar a palavra, o impostor pode tentar adivinhá-la para ganhar pontos extras!</li>
+        <li><strong>Configure o grupo:</strong> adicione os nomes, escolha os impostores e o tipo de dica.</li>
+        <li><strong>Passe o celular:</strong> os tripulantes veem a palavra secreta; o impostor recebe uma dica próxima da palavra para disfarçar.</li>
+        <li><strong>Dê pistas:</strong> em ordem, cada jogador fala algo relacionado ao tema.</li>
+        <li><strong>Votação secreta:</strong> passem o celular para cada um votar sem que os outros vejam.</li>
+        <li><strong>Palpite bônus:</strong> antes da revelação, o impostor pode tentar adivinhar a palavra!</li>
       </ol>
+      <div class="rules-box">
+        <strong style="font-size:12px">Regras de pontuação:</strong>
+        <span>• <strong>Tripulante acertou o impostor:</strong> +1 pt por impostor acertado.</span>
+        <span>• <strong>Impostor não recebeu nenhum voto:</strong> +2 pts (escapou ileso).</span>
+        <span>• <strong>Impostor votado, mas não eliminado:</strong> +1 pt.</span>
+        <span>• <strong>Impostor adivinhou a palavra:</strong> +1, +2 ou +3 pts extras (configurável).</span>
+      </div>
       <button id="btn-ok-rules" type="button" class="btn-primary" style="padding:11px">Entendi</button>
     </div>
   </div>
 
-  <!-- Modal: Como instalar no iPhone / Android -->
+  <!-- Modal: Como instalar -->
   <div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
     <div class="modal-card">
       <div class="row-between">
@@ -439,6 +555,7 @@
     </div>
   </div>
 
+  <script src="./words.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
